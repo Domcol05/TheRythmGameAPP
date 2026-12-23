@@ -279,7 +279,12 @@ export const useAppStore = create<AppState>((set, get) => ({
           autoHalfTime: saved.autoHalfTime ?? s.autoHalfTime,
           autoHalfThreshold: saved.autoHalfThreshold ?? s.autoHalfThreshold,
           countInBars: saved.countInBars ?? s.countInBars,
-          driveUrl: saved.driveUrl ?? s.driveUrl,
+          driveUrl:
+            saved.driveUrl &&
+            saved.driveUrl.trim() !== '' &&
+            !saved.driveUrl.includes('freestyle-beats-it')
+              ? saved.driveUrl
+              : s.driveUrl,
         }));
       }
     } catch {
