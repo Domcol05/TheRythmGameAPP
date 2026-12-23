@@ -1,0 +1,217 @@
+{
+  "language": "it",
+  "version": 1,
+  "description": "Dizionario locale di rime italiane raggruppate per vocale tonica e suono finale.",
+  "buckets": [
+    {
+      "id": "omba",
+      "stressedVowel": "o",
+      "ending": "-ómba",
+      "words": ["bomba", "piomba", "tromba", "tomba", "colomba", "rimbomba", "piomba", "fromba"]
+    },
+    {
+      "id": "iero",
+      "stressedVowel": "e",
+      "ending": "-ièro",
+      "words": ["mistero", "pensiero", "sentiero", "impero", "vero", "zero", "sincero", "guerriero", "leggero", "fiero"]
+    },
+    {
+      "id": "iglia",
+      "stressedVowel": "i",
+      "ending": "-ìglia",
+      "words": ["conchiglia", "famiglia", "meraviglia", "bottiglia", "briglia", "stoviglia", "sbadiglia", "assomiglia"]
+    },
+    {
+      "id": "oco",
+      "stressedVowel": "o",
+      "ending": "-òco",
+      "words": ["gioco", "fuoco", "poco", "loco", "cuoco", "invoco", "rogo"]
+    },
+    {
+      "id": "ore",
+      "stressedVowel": "o",
+      "ending": "-óre",
+      "words": ["cuore", "amore", "rumore", "colore", "dolore", "valore", "furore", "calore", "sudore", "motore", "sapore", "splendore"]
+    },
+    {
+      "id": "ente",
+      "stressedVowel": "e",
+      "ending": "-énte",
+      "words": ["mente", "gente", "presente", "assente", "potente", "corrente", "serpente", "sorgente", "ardente", "lucide"]
+    },
+    {
+      "id": "ima",
+      "stressedVowel": "i",
+      "ending": "-ìma",
+      "words": ["rima", "cima", "prima", "stima", "clima", "esprima", "opprima"]
+    },
+    {
+      "id": "otte",
+      "stressedVowel": "o",
+      "ending": "-òtte",
+      "words": ["notte", "lotte", "grotte", "rotte", "frotte", "dotte", "ricotte"]
+    },
+    {
+      "id": "ella",
+      "stressedVowel": "e",
+      "ending": "-èlla",
+      "words": ["stella", "bella", "sella", "cella", "favella", "scodella", "padella", "sorella", "fiammella", "modella"]
+    },
+    {
+      "id": "ondo",
+      "stressedVowel": "o",
+      "ending": "-óndo",
+      "words": ["mondo", "fondo", "secondo", "tondo", "profondo", "giocondo", "biondo", "fecondo", "spondo"]
+    },
+    {
+      "id": "uce",
+      "stressedVowel": "u",
+      "ending": "-ùce",
+      "words": ["luce", "produce", "conduce", "induce", "riduce", "seduce", "riluce"]
+    },
+    {
+      "id": "ace",
+      "stressedVowel": "a",
+      "ending": "-àce",
+      "words": ["pace", "piace", "tace", "giace", "capace", "audace", "verace", "brace", "tenace"]
+    },
+    {
+      "id": "ino",
+      "stressedVowel": "i",
+      "ending": "-ìno",
+      "words": ["cammino", "destino", "vino", "mattino", "vicino", "bambino", "giardino", "mulino", "cucino", "confino"]
+    },
+    {
+      "id": "erra",
+      "stressedVowel": "e",
+      "ending": "-èrra",
+      "words": ["terra", "guerra", "serra", "afferra", "sotterra", "rinserra"]
+    },
+    {
+      "id": "are",
+      "stressedVowel": "a",
+      "ending": "-àre",
+      "words": ["mare", "volare", "sognare", "cantare", "ballare", "restare", "parlare", "brillare", "gridare", "salvare"]
+    },
+    {
+      "id": "ola",
+      "stressedVowel": "o",
+      "ending": "-òla",
+      "words": ["parola", "vola", "sola", "gola", "scuola", "viola", "consola", "lenzuola"]
+    },
+    {
+      "id": "ita",
+      "stressedVowel": "i",
+      "ending": "-ìta",
+      "words": ["vita", "salita", "ferita", "infinita", "partita", "finita", "unita", "vestita", "uscita"]
+    },
+    {
+      "id": "ama",
+      "stressedVowel": "a",
+      "ending": "-àma",
+      "words": ["fama", "chiama", "lama", "trama", "brama", "ama", "reclama", "dama"]
+    },
+    {
+      "id": "one",
+      "stressedVowel": "o",
+      "ending": "-óne",
+      "words": ["leone", "canzone", "stagione", "passione", "ragione", "prigione", "pallone", "balcone", "campione", "tensione"]
+    },
+    {
+      "id": "oro",
+      "stressedVowel": "o",
+      "ending": "-òro",
+      "words": ["oro", "loro", "tesoro", "lavoro", "coro", "alloro", "ristoro", "decoro", "sonoro"]
+    },
+    {
+      "id": "aggio",
+      "stressedVowel": "a",
+      "ending": "-àggio",
+      "words": ["viaggio", "coraggio", "raggio", "saggio", "passaggio", "messaggio", "paesaggio", "miraggio"]
+    },
+    {
+      "id": "ura",
+      "stressedVowel": "u",
+      "ending": "-ùra",
+      "words": ["paura", "sicura", "dura", "mura", "cura", "scura", "altura", "avventura", "misura", "futura"]
+    },
+    {
+      "id": "esta",
+      "stressedVowel": "e",
+      "ending": "-èsta",
+      "words": ["festa", "testa", "resta", "foresta", "tempesta", "presta", "cresta", "desta"]
+    },
+    {
+      "id": "ada",
+      "stressedVowel": "a",
+      "ending": "-àda",
+      "words": ["strada", "spada", "bada", "vada", "cada", "contrada"]
+    },
+    {
+      "id": "orto",
+      "stressedVowel": "o",
+      "ending": "-òrto",
+      "words": ["porto", "torto", "corto", "morto", "conforto", "risorto", "trasporto", "sopporto"]
+    },
+    {
+      "id": "ale",
+      "stressedVowel": "a",
+      "ending": "-àle",
+      "words": ["male", "sale", "vale", "finale", "reale", "ideale", "segnale", "totale", "rituale", "canale"]
+    },
+    {
+      "id": "etro",
+      "stressedVowel": "e",
+      "ending": "-ètro",
+      "words": ["vetro", "metro", "dietro", "pietra", "scettro", "spettro"]
+    },
+    {
+      "id": "usso",
+      "stressedVowel": "u",
+      "ending": "-ùsso",
+      "words": ["flusso", "lusso", "russo", "influsso", "riflusso", "cusso"]
+    },
+    {
+      "id": "azione",
+      "stressedVowel": "o",
+      "ending": "-azióne",
+      "words": ["azione", "emozione", "stazione", "lezione", "canzone", "prigione", "nazione", "passione", "tensione"]
+    },
+    {
+      "id": "ento",
+      "stressedVowel": "e",
+      "ending": "-énto",
+      "words": ["vento", "momento", "talento", "sento", "spento", "lento", "argento", "evento", "tormento", "accento"]
+    },
+    {
+      "id": "ato",
+      "stressedVowel": "a",
+      "ending": "-àto",
+      "words": ["lato", "stato", "fiato", "mercato", "sbagliato", "passato", "creato", "legato", "peccato", "nato"]
+    },
+    {
+      "id": "etto",
+      "stressedVowel": "e",
+      "ending": "-étto",
+      "words": ["rispetto", "tetto", "petto", "effetto", "perfetto", "sospetto", "progetto", "difetto", "stretto"]
+    },
+    {
+      "id": "ia",
+      "stressedVowel": "i",
+      "ending": "-ìa",
+      "words": ["via", "mia", "scia", "follia", "magia", "poesia", "energia", "melodia", "scappatoia", "fantasia"]
+    },
+    {
+      "id": "oso",
+      "stressedVowel": "o",
+      "ending": "-óso",
+      "words": ["famoso", "curioso", "furioso", "nervoso", "riposo", "pericoloso", "prezioso", "orgoglioso"]
+    },
+    {
+      "id": "esa",
+      "stressedVowel": "e",
+      "ending": "-ésa",
+      "words": ["resa", "spesa", "difesa", "sorpresa", "impresa", "attesa", "offesa", "accesa"]
+    }
+  ]
+}

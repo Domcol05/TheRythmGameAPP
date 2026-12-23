@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#4928CA" />
+  <title>The Rhyme Game — Prototipo UI iOS Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* === [TOKEN] Design System === */
+    :root {
+      --bg-top: #6A42F4;
+      --bg-mid: #4928CA;
+      --bg-bot: #2E1690;
+      --card-bg: rgba(26, 14, 80, 0.56);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --gold: #FACC15;
+      --gold-deep: #F5B726;
+      --gold-bevel: #C98B0A;
+      --ink-dark: #1A103D;
+      --cream: #FFF8E6;
+      --indigo-pill: #1D1247;
+      --cell-bg: rgba(21, 11, 66, 0.56);
+      --cell-border: rgba(255, 255, 255, 0.10);
+      --cell-countin: rgba(20, 10, 62, 0.55);
+      --cell-active: rgba(222, 214, 255, 0.92);
+      --rhyme-orange: #FF9F24;
+      --rhyme-orange-b: #CE7008;
+      --rhyme-blue: #53C4FF;
+      --rhyme-blue-b: #218AC9;
+      --rhyme-green: #4ADE80;
+      --rhyme-green-b: #1FA350;
+      --rhyme-coral: #FF6B93;
+      --rhyme-coral-b: #C93A62;
+      --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1c1049 0%, #090517 70%);
+      color: #FFFFFF;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Cornice Desktop iPhone vs Espanso */
+    #outer-stage {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #device-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+      transition: transform 0.45s var(--ease-ios), width 0.45s var(--ease-ios), height 0.45s var(--ease-ios), border-radius 0.45s var(--ease-ios);
+    }
+
+    #device-shell::before {
+      content: "";
+      position: absolute;
+      inset: -120px -60px auto -60px;
+      height: 360px;
+      background: radial-gradient(ellipse at 50% 25%, rgba(164, 128, 255, 0.38) 0%, rgba(106, 66, 244, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @media (min-width: 520px) {
+      #outer-stage.framed #device-shell {
+        width: 390px;
+        height: 844px;
+        max-height: calc(100dvh - 36px);
+        border-radius: 48px;
+        border: 8px solid #1b172b;
+        box-shadow:
+          0 0 0 1.5px rgba(255, 255, 255, 0.16),
+          0 34px 90px rgba(0, 0, 0, 0.7),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+      #outer-stage.expanded #device-shell {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    /* Status bar iOS (solo in modalità framed desktop) */
+    #ios-chrome-top, #ios-home-indicator {
+      display: none;
+      pointer-events: none;
+    }
+
+    @media (min-width: 520px) {
+      #outer-stage.framed #ios-chrome-top {
+        display: flex;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 46px;
+        padding: 12px 26px 0;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 70;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: rgba(255, 255, 255, 0.94);
+      }
+      #outer-stage.framed #dynamic-island {
+        width: 112px;
+        height: 30px;
+        border-radius: 9999px;
+        background: #040308;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+      }
+      #outer-stage.framed #ios-home-indicator {
+        display: block;
+        position: absolute;
+        bottom: 7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 128px;
+        height: 4.5px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 70;
+      }
+      #outer-stage.framed .app-viewport {
+        padding-top: 44px;
+      }
+    }
+
+    /* Switcher Cornice / Espanso esterno */
+    #frame-switcher {
+      display: none;
+    }
+    @media (min-width: 520px) {
+      #frame-switcher {
+        display: flex;
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 100;
+        background: rgba(24, 15, 62, 0.72);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+        padding: 4px;
+        gap: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+    }
+
+    /* Card Glass standard */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 24px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 12px 28px rgba(13, 5, 48, 0.28);
+    }
+
+    /* === [COMPONENT] LiquidGlassNav === */
+    .liquid-glass-nav {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(var(--safe-bot) + 14px);
+      height: 64px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(30, 16, 86, 0.44) 40%, rgba(18, 9, 58, 0.58) 100%);
+      backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+      -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+        0 14px 36px rgba(10, 4, 36, 0.52),
+        0 2px 8px rgba(0, 0, 0, 0.28);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 6px;
+      z-index: 45;
+      transition: transform 0.4s var(--ease-ios), opacity 0.3s var(--ease-ios);
+    }
+
+    .liquid-glass-nav.nav-hidden {
+      transform: translateY(110px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .liquid-glass-drop {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 5);
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      transition: transform 0.42s var(--ease-ios), opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .nav-play-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #FFE04A 0%, var(--gold) 52%, var(--gold-deep) 100%);
+      color: var(--ink-dark);
+      transform: translateY(-10px);
+      border: 3px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 6px 0 var(--gold-bevel),
+        0 14px 28px rgba(250, 204, 21, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      transition: transform 0.16s var(--ease-ios), box-shadow 0.16s ease;
+      z-index: 2;
+    }
+
+    .nav-play-btn:active {
+      transform: translateY(-6px) scale(0.95);
+      box-shadow:
+        0 2px 0 var(--gold-bevel),
+        0 8px 18px rgba(250, 204, 21, 0.36);
+    }
+
+    .pressable {
+      transition: transform 0.16s var(--ease-ios), opacity 0.16s ease;
+    }
+    .pressable:active {
+      transform: scale(0.96);
+    }
+
+    /* Gold CTA standard */
+    .btn-gold {
+      background: linear-gradient(180deg, #FFE04A 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      color: var(--ink-dark);
+      font-weight: 800;
+      box-shadow: 0 3px 0 var(--gold-bevel), 0 8px 18px rgba(250, 204, 21, 0.28), inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .btn-gold:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 1px 0 var(--gold-bevel);
+    }
+
+    /* Badge REC pulse */
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.86); }
+    }
+    .rec-dot-pulse { animation: recPulse 1.3s ease-in-out infinite; }
+
+    /* Equalizzatore mini */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      width: 2.5px;
+      border-radius: 2px;
+      background: var(--gold);
+      transform-origin: bottom;
+      animation: eqBounce 0.75s ease-in-out infinite;
+    }
+
+    /* Logo 3 pillole */
+    .logo-pill {
+      display: inline-block;
+      border-radius: 9999px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      padding: 4px 12px;
+      box-shadow: 0 3px 10px rgba(10, 4, 36, 0.3);
+    }
+
+    /* Scroll pulito senza scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Viste transizione GPU */
+    .view-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.32s var(--ease-ios), transform 0.38s var(--ease-ios);
+      z-index: 1;
+    }
+    .view-layer.hidden-view {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Griglia Stage 5×4 */
+    .grid-mask {
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    }
+
+    .rhyme-chip {
+      color: #181134;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      border-bottom-width: 3px;
+      border-bottom-style: solid;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .stage-cell {
+      background: var(--cell-bg);
+      border: 1px solid var(--cell-border);
+      border-radius: 12px;
+      transition: background-color 0.08s ease, box-shadow 0.08s ease, transform 0.08s ease;
+    }
+    .stage-cell.is-countin {
+      background: var(--cell-countin);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+    .stage-cell.is-active {
+      background: var(--cell-active) !important;
+      border-color: #FFFFFF !important;
+      box-shadow: 0 0 18px rgba(226, 218, 255, 0.65), inset 0 1px 0 #FFFFFF;
+      transform: scale(1.03);
+    }
+
+    /* Pallina parabolica + scia */
+    #ball-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .bouncing-ball {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 34% 30%, #FFF3A1 0%, #FFBE24 38%, #F97316 88%, #C2410C 100%);
+      box-shadow:
+        0 6px 16px rgba(255, 159, 36, 0.62),
+        inset -2px -3px 6px rgba(154, 52, 18, 0.45);
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+    .ball-trail {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 40% 35%, rgba(255, 224, 102, 0.85), rgba(249, 115, 22, 0.45));
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Sheet modali Liquid Glass */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 3, 28, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-ios);
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 88%;
+      border-radius: 30px 30px 0 0;
+      background: linear-gradient(180deg, rgba(64, 36, 178, 0.92) 0%, rgba(24, 12, 74, 0.96) 100%);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.48);
+      transform: translateY(104%);
+      transition: transform 0.38s var(--ease-ios);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sheet-panel.open { transform: translateY(0); }
+
+    /* Input range iOS stile oro */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: var(--gold);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(18, 10, 54, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(18px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.32s var(--ease-ios);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mini-player contestuale sopra la barra (solo in Beat) */
+    #library-mini-player {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(var(--safe-bot) + 88px);
+      height: 52px;
+      border-radius: 9999px;
+      background: rgba(24, 12, 76, 0.72);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px 0 8px;
+      z-index: 40;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-ios), transform 0.34s var(--ease-ios);
+    }
+    #library-mini-player.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Switcher esterno Desktop -->
+  <div id="frame-switcher" role="group" aria-label="Modalità vista desktop">
+    <button id="btn-mode-framed" class="px-3 py-1 rounded-full bg-[#FACC15] text-[#1A103D] transition-all">Cornice iPhone</button>
+    <button id="btn-mode-expanded" class="px-3 py-1 rounded-full text-white/75 hover:text-white transition-all">Espanso</button>
+  </div>
+
+  <div id="outer-stage" class="framed">
+    <div id="device-shell">
+
+      <!-- Chrome iOS Desktop -->
+      <div id="ios-chrome-top">
+        <span class="tabular">17:30</span>
+        <div id="dynamic-island"></div>
+        <div class="flex items-center gap-1.5">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.3" y="5" width="3" height="6" rx="1"/><rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/><rect x="13" y="0" width="3" height="11" rx="1"/></svg>
+          <svg width="14" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 4.2a9 9 0 0113 0M3.5 6.8a5.5 5.5 0 018 0"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <div class="w-6 h-3 rounded-[4px] border border-white/60 p-[1.5px] flex items-center">
+            <div class="w-4 h-full rounded-[2px] bg-white"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast notifiche in-app -->
+      <div id="toast"></div>
+
+      <!-- Viewport interna -->
+      <div class="app-viewport relative w-full h-full overflow-hidden">
+
+        <!-- ========================================================== -->
+        <!-- // -> src/components/SetupView.tsx                         -->
+        <!-- VISTA 1: GIOCA (Hub / Setup - Schermata di apertura)       -->
+        <!-- ========================================================== -->
+        <section id="view-setup" class="view-layer px-4 pt-3 pb-28 overflow-y-auto no-scrollbar">
+          <!-- Header compatto -->
+          <header class="flex items-center justify-between pt-2 pb-3 shrink-0">
+            <div class="flex items-center gap-2.5">
+              <div class="flex flex-col items-start leading-none select-none">
+                <span class="logo-pill bg-[#FFF8E6] text-[#1C1245] text-[9px] -rotate-2 z-10">THE</span>
+                <span class="logo-pill bg-[#1D1247] text-[#FFF8E6] text-[12px] -mt-1 z-20 border border-white/15">RHYME</span>
+                <span class="logo-pill bg-[#FFF8E6] text-[#1C1245] text-[9px] -mt-1 rotate-1 z-10">GAME</span>
+              </div>
+              <div class="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-[#FFE066] to-[#F97316] shadow-[0_0_12px_#FF9F24] -mt-6 -ml-1.5"></div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/12 border border-white/15 text-white/85">IT · PWA</span>
+          </header>
+
+          <!-- Card 1: Scegli le parole -->
+          <article class="glass-card p-4 mb-3.5 shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[13px] font-bold text-white/95 tracking-tight">1 · Scegli le parole</h2>
+              <span id="setup-pack-name" class="text-[11px] font-semibold text-[#FACC15]">Classico Italiano</span>
+            </div>
+
+            <!-- Carosello mini-griglia 4x4 -->
+            <div class="flex items-center gap-2 mb-3.5">
+              <button id="pack-prev" class="pressable w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0" aria-label="Pack precedente">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <div id="setup-preview-grid" class="flex-1 grid grid-cols-4 gap-1.5 transition-all duration-300"></div>
+              <button id="pack-next" class="pressable w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0" aria-label="Pack successivo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+
+            <!-- Selettori Schema, Modalità, Durata -->
+            <div class="space-y-2.5">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-white/55 mb-1.5">Schema rime</div>
+                <div id="scheme-pills" class="grid grid-cols-4 gap-1.5">
+                  <button data-scheme="AABB" class="pill-opt py-1.5 rounded-xl text-[11px] font-extrabold bg-[#FACC15] text-[#1A103D] shadow-sm">AABB</button>
+                  <button data-scheme="ABAB" class="pill-opt py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-white/80">ABAB</button>
+                  <button data-scheme="AAAA" class="pill-opt py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-white/80">AAAA</button>
+                  <button data-scheme="NONE" class="pill-opt py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-white/80">Niente</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-white/55 mb-1.5">Modalità</div>
+                  <div id="fill-pills" class="grid grid-cols-2 gap-1">
+                    <button data-fill="all" class="pill-opt py-1.5 rounded-lg text-[10px] font-extrabold bg-[#FACC15] text-[#1A103D]">Tutte</button>
+                    <button data-fill="first" class="pill-opt py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-white/80">Prima</button>
+                    <button data-fill="last" class="pill-opt py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-white/80">Ultima</button>
+                    <button data-fill="none" class="pill-opt py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-white/80">Vuoto</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-white/55 mb-1.5">Durata (barre)</div>
+                  <div id="dur-pills" class="grid grid-cols-3 gap-1">
+                    <button data-dur="8" class="pill-opt py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-white/80 tabular">8</button>
+                    <button data-dur="16" class="pill-opt py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-white/80 tabular">16</button>
+                    <button data-dur="32" class="pill-opt py-1.5 rounded-lg text-[10px] font-extrabold bg-[#FACC15] text-[#1A103D] tabular">32</button>
+                    <button data-dur="64" class="pill-opt py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-white/80 tabular">64</button>
+                    <button data-dur="full" class="pill-opt col-span-2 py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-white/80">Intero</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Scegli il beat -->
+          <article class="glass-card p-4 mb-3 shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[13px] font-bold text-white/95 tracking-tight">2 · Scegli il beat</h2>
+              <button id="btn-change-beat" class="text-[11px] font-bold text-[#FACC15] hover:underline pressable">Cambia</button>
+            </div>
+
+            <div class="flex items-center gap-3 mb-3">
+              <div id="setup-beat-cover" class="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center shadow-lg border border-white/15"></div>
+              <div class="min-w-0 flex-1">
+                <div id="setup-beat-title" class="text-[15px] font-extrabold truncate leading-tight">Florentine</div>
+                <div id="setup-beat-artist" class="text-[12px] text-white/65 truncate">Bizzle Beats</div>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span id="setup-beat-bpm" class="tabular text-[10px] font-black px-2 py-0.5 rounded-full bg-[#FACC15]/20 text-[#FACC15] border border-[#FACC15]/30">89 BPM</span>
+                  <span id="setup-beat-genre" class="text-[10px] font-semibold text-white/60 truncate">Chill Boom Bap</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress bar interattiva -->
+            <div class="mb-2.5">
+              <input id="setup-seek" type="range" min="0" max="156" value="16" class="ios-slider" />
+              <div class="flex justify-between text-[10px] font-semibold text-white/60 tabular mt-1">
+                <span id="setup-time-cur">0:16</span>
+                <span id="setup-time-tot">2:36</span>
+              </div>
+            </div>
+
+            <!-- Controlli anteprima -->
+            <div class="flex items-center justify-between px-1">
+              <button id="setup-shuffle" class="pressable w-8 h-8 rounded-full flex items-center justify-center text-white/55">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              </button>
+              <button id="setup-prev-beat" class="pressable w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button id="setup-play-preview" class="pressable w-11 h-11 rounded-full bg-white text-[#1A103D] flex items-center justify-center shadow-lg">
+                <svg id="setup-preview-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button id="setup-next-beat" class="pressable w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+              <button id="setup-repeat" class="pressable w-8 h-8 rounded-full flex items-center justify-center text-white/55">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Pillola stato rapido REC + Audio -->
+          <div class="flex items-center justify-between gap-2 px-1 shrink-0">
+            <button id="setup-rec-pill" class="pressable flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white/10 border border-white/15 text-[11px] font-bold">
+              <span id="setup-rec-dot" class="w-2.5 h-2.5 rounded-full bg-white/40"></span>
+              <span id="setup-rec-label">Fotocamera REC: OFF</span>
+            </button>
+            <button id="setup-audio-shortcut" class="pressable hidden py-2.5 px-3 rounded-2xl bg-white/10 border border-white/15 text-[11px] font-bold text-[#FACC15]">
+              Imposta audio
+            </button>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- // -> src/components/LibraryView.tsx                       -->
+        <!-- VISTA 2: BEAT (Libreria interna + Drive + Importa BPM)     -->
+        <!-- ========================================================== -->
+        <section id="view-library" class="view-layer hidden-view px-4 pt-4 pb-40 overflow-y-auto no-scrollbar">
+          <header class="flex items-center justify-between mb-3 shrink-0">
+            <h1 class="text-[22px] font-black tracking-tight">Libreria Beat</h1>
+            <span id="lib-count-badge" class="tabular text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/12 border border-white/15">5 tracce</span>
+          </header>
+
+          <!-- Due azioni prominenti -->
+          <div class="grid grid-cols-2 gap-2.5 mb-3 shrink-0">
+            <button id="btn-open-drive" class="pressable glass-card !rounded-2xl py-2.5 px-3 flex items-center justify-center gap-2 text-[12px] font-bold">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path d="M8.5 3h7l5.5 9.5-3.5 6h-11L3 12.5 8.5 3z" stroke="#4CC3FF" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M12 3l6.5 11.2M6.5 18.5L15.5 3" stroke="#FACC15" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+              </svg>
+              <span>Libreria Drive</span>
+            </button>
+            <button id="btn-open-import" class="pressable btn-gold rounded-2xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-[12px]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Importa</span>
+            </button>
+          </div>
+
+          <!-- Search bar -->
+          <div class="relative mb-2.5 shrink-0">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/55" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="lib-search" type="search" placeholder="Cerca titolo, artista o BPM..." class="w-full h-10 pl-10 pr-4 rounded-full bg-white/10 border border-white/15 text-[13px] placeholder:text-white/50 outline-none focus:border-[#FACC15]/70" />
+          </div>
+
+          <!-- Filtri + Ordinamento -->
+          <div class="flex items-center gap-1.5 mb-3 overflow-x-auto no-scrollbar shrink-0 pb-0.5">
+            <button id="lib-sort-btn" class="pressable shrink-0 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold text-[#FACC15]">Ordine: BPM ↓</button>
+            <div id="lib-filters" class="flex items-center gap-1.5">
+              <button data-filter="all" class="lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-[#FACC15] text-[#1A103D]">Tutti</button>
+              <button data-filter="default" class="lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-white/80">Default</button>
+              <button data-filter="local" class="lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-white/80">Importati</button>
+              <button data-filter="fav" class="lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-white/80">Preferiti</button>
+              <button data-filter="Boom Bap" class="lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-white/80">Boom Bap</button>
+              <button data-filter="Trap" class="lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-white/80">Trap</button>
+              <button data-filter="Chill" class="lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-white/80">Chill</button>
+            </div>
+          </div>
+
+          <!-- Lista tracce -->
+          <div id="lib-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- // -> src/components/StageView.tsx                         -->
+        <!-- VISTA 3: STAGE (Freestyle Split-Screen / Full Cam / Solo)  -->
+        <!-- ========================================================== -->
+        <section id="view-stage" class="view-layer hidden-view">
+          <!-- Header Stage minimale -->
+          <header class="relative z-30 flex items-center justify-between gap-2 px-3 pt-2.5 pb-2 shrink-0">
+            <button id="stage-back" class="pressable w-9 h-9 rounded-full bg-black/28 border border-white/18 backdrop-blur-md flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <span id="stage-bpm-badge" class="tabular px-2.5 py-1 rounded-full text-[11px] font-black bg-black/30 border border-white/18 backdrop-blur-md">89 BPM</span>
+              <button id="stage-half-btn" class="pressable px-2.5 py-1 rounded-full text-[11px] font-black bg-white/15 border border-white/20 backdrop-blur-md">½x</button>
+              <button id="stage-sound-btn" class="pressable w-8 h-8 rounded-full bg-white/15 border border-white/20 backdrop-blur-md flex items-center justify-center" title="Metronomo Web Audio">
+                <svg id="stage-sound-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="stage-layout-btn" class="pressable hidden px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-black/35 border border-white/20 backdrop-blur-md">Split</button>
+              <button id="stage-finish-btn" class="pressable px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#FACC15] text-[#1A103D]">Fine</button>
+            </div>
+          </header>
+
+          <!-- Spazio principale Stage (cambia tra Split / Full Cam / Solo Griglia) -->
+          <div id="stage-body" class="relative flex-1 flex flex-col overflow-hidden">
+
+            <!-- Area Camera (visibile se REC attivo) -->
+            <div id="stage-cam-container" class="hidden relative overflow-hidden shrink-0 transition-all duration-300">
+              <video id="stage-webcam" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1] hidden"></video>
+              <!-- Simulazione studio camera frontale specchiata -->
+              <div id="stage-cam-sim" class="w-full h-full relative flex items-center justify-center" style="background: radial-gradient(circle at 50% 35%, #4a2a8f 0%, #24134c 52%, #110926 100%);">
+                <div class="w-28 h-28 rounded-full bg-gradient-to-b from-white/16 to-white/4 border border-white/10 translate-y-4 flex flex-col items-center justify-center">
+                  <div class="w-10 h-10 rounded-full bg-white/18 mb-1.5"></div>
+                  <div class="w-20 h-9 rounded-t-full bg-white/14"></div>
+                </div>
+                <button id="btn-enable-webcam" class="pressable absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/45 border border-white/20 text-[10px] font-bold backdrop-blur-md">
+                  Attiva webcam
+                </button>
+              </div>
+              <!-- Overlay info REC & VU Meter -->
+              <div class="absolute top-2.5 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 border border-white/15 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-[#FF3B5C] rec-dot-pulse"></span>
+                <span id="stage-rec-timer" class="tabular text-[10px] font-black tracking-wide">REC 00:00</span>
+              </div>
+              <div class="absolute top-2.5 right-3 px-2 py-0.5 rounded-full bg-black/40 text-[9px] font-bold text-white/75 tracking-wider">SPECCHIATA · FRONT</div>
+              <!-- Mini VU Meter Voce vs Beat -->
+              <div class="absolute bottom-2.5 right-3 flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/45 border border-white/12 backdrop-blur-md">
+                <div class="flex items-center gap-1">
+                  <span class="text-[8px] font-black text-[#4ADE80]">VOCE</span>
+                  <div class="flex items-end gap-[2px] h-3">
+                    <span class="eq-bar" style="background:#4ADE80;height:10px;animation-delay:0s"></span>
+                    <span class="eq-bar" style="background:#4ADE80;height:12px;animation-delay:0.2s"></span>
+                    <span class="eq-bar" style="background:#4ADE80;height:8px;animation-delay:0.4s"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="text-[8px] font-black text-[#FACC15]">BEAT</span>
+                  <div class="flex items-end gap-[2px] h-3">
+                    <span class="eq-bar" style="height:7px;animation-delay:0.1s"></span>
+                    <span class="eq-bar" style="height:9px;animation-delay:0.35s"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Area Griglia 5x4 + Pallina Parabolica -->
+            <div id="stage-grid-panel" class="relative flex-1 flex flex-col justify-center px-3 overflow-hidden">
+              <!-- Logo compatto visibile quando REC è OFF -->
+              <div id="stage-solo-logo" class="flex justify-center mb-3 shrink-0">
+                <div class="flex flex-col items-center leading-none">
+                  <span class="logo-pill bg-[#FFF8E6] text-[#1C1245] text-[9px] -rotate-2 z-10">THE</span>
+                  <span class="logo-pill bg-[#1D1247] text-[#FFF8E6] text-[12px] -mt-1 z-20 border border-white/15">RHYME</span>
+                  <span class="logo-pill bg-[#FFF8E6] text-[#1C1245] text-[9px] -mt-1 rotate-1 z-10">GAME</span>
+                </div>
+              </div>
+
+              <!-- Viewport griglia scorrevole -->
+              <div id="grid-viewport" class="relative w-full h-[300px] overflow-hidden grid-mask">
+                <div id="grid-track" class="relative w-full will-change-transform"></div>
+                <div id="ball-layer">
+                  <div class="ball-trail" id="trail-4"></div>
+                  <div class="ball-trail" id="trail-3"></div>
+                  <div class="ball-trail" id="trail-2"></div>
+                  <div class="ball-trail" id="trail-1"></div>
+                  <div class="bouncing-ball" id="the-ball"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Overlay Pausa -->
+            <div id="stage-pause-overlay" class="hidden absolute inset-0 z-30 bg-[#14093b]/72 backdrop-blur-md flex flex-col items-center justify-center px-6 text-center">
+              <div class="text-[12px] font-black tracking-[0.16em] text-[#FACC15] mb-1">GIOCO IN PAUSA</div>
+              <p class="text-[12px] text-white/75 mb-5">Usa &lt;1 / 1&gt; per saltare di barra o riprendi</p>
+              <div class="flex flex-col gap-2.5 w-full max-w-[220px]">
+                <button id="pause-resume" class="pressable btn-gold py-2.5 rounded-full text-[13px]">Riprendi</button>
+                <button id="pause-restart" class="pressable py-2.5 rounded-full bg-white/14 border border-white/20 text-[13px] font-bold">Ricomincia</button>
+                <button id="pause-exit" class="pressable py-2 rounded-full text-[12px] font-semibold text-white/70">Esci e torna al setup</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini-player Stage Liquid Glass -->
+          <div class="relative z-30 px-3.5 pb-[calc(var(--safe-bot)+14px)] pt-2 shrink-0">
+            <div class="glass-card !rounded-full px-3.5 py-2 flex items-center gap-2.5">
+              <div id="stage-mp-cover" class="w-9 h-9 rounded-full shrink-0 border border-white/20"></div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <div id="stage-mp-title" class="text-[12px] font-extrabold truncate">Florentine</div>
+                  <span id="stage-mp-bar" class="tabular text-[10px] font-bold text-[#FACC15]">Barra -3</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden mt-1">
+                  <div id="stage-mp-progress" class="h-full bg-[#FACC15] rounded-full w-0 transition-[width] duration-100"></div>
+                </div>
+              </div>
+              <button id="stage-prev-bar" class="pressable w-8 h-8 rounded-full bg-white/12 text-[11px] font-black tabular flex items-center justify-center">&lt;1</button>
+              <button id="stage-play-toggle" class="pressable w-9 h-9 rounded-full bg-[#FACC15] text-[#1A103D] flex items-center justify-center shadow">
+                <svg id="stage-play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              </button>
+              <button id="stage-next-bar" class="pressable w-8 h-8 rounded-full bg-white/12 text-[11px] font-black tabular flex items-center justify-center">1&gt;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VISTA 4: POST-SESSIONE (Review & Export)                   -->
+        <!-- ========================================================== -->
+        <section id="view-post" class="view-layer hidden-view px-4 pt-6 pb-8 overflow-y-auto no-scrollbar items-center justify-center">
+          <div class="glass-card w-full p-5 text-center">
+            <div class="text-[11px] font-black uppercase tracking-[0.14em] text-[#FACC15] mb-1">Sessione completata</div>
+            <h2 id="post-title" class="text-[22px] font-black mb-4">Ottimo freestyle!</h2>
+
+            <!-- Anteprima 9:16 se REC attivo -->
+            <div id="post-video-preview" class="hidden mx-auto w-[170px] h-[270px] rounded-2xl overflow-hidden border border-white/25 shadow-2xl mb-4 flex flex-col bg-[#1b0e4f]">
+              <div class="h-[36%] relative flex items-center justify-center" style="background: radial-gradient(circle at 50% 40%, #5b32a8, #1a0d3a);">
+                <div class="w-10 h-10 rounded-full bg-white/20"></div>
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/50 text-[8px] font-bold">9:16</span>
+              </div>
+              <div class="flex-1 bg-gradient-to-b from-[#5432D6] to-[#2B1483] p-2.5 flex flex-col justify-center gap-1.5">
+                <div class="grid grid-cols-4 gap-1">
+                  <div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-white/75"></div><div class="h-3 rounded bg-[#FF9F24]"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-1">
+                  <div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-[#FF9F24]"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-1">
+                  <div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-black/30"></div><div class="h-3 rounded bg-[#53C4FF]"></div>
+                </div>
+                <div class="mt-2 text-[8px] font-extrabold text-white/85 bg-black/30 rounded-full py-0.5">Audio Mix: Voce 150% / Beat 40%</div>
+              </div>
+            </div>
+
+            <!-- Riepilogo numeri -->
+            <div class="grid grid-cols-3 gap-2 mb-5">
+              <div class="rounded-2xl bg-white/8 border border-white/10 py-2.5">
+                <div id="post-stat-bars" class="tabular text-[18px] font-black text-[#FACC15]">32</div>
+                <div class="text-[10px] font-semibold text-white/60">Barre</div>
+              </div>
+              <div class="rounded-2xl bg-white/8 border border-white/10 py-2.5">
+                <div id="post-stat-bpm" class="tabular text-[18px] font-black">89</div>
+                <div class="text-[10px] font-semibold text-white/60">BPM</div>
+              </div>
+              <div class="rounded-2xl bg-white/8 border border-white/10 py-2.5">
+                <div id="post-stat-scheme" class="text-[18px] font-black">AABB</div>
+                <div class="text-[10px] font-semibold text-white/60">Schema</div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <button id="post-btn-save" class="hidden pressable btn-gold w-full py-3 rounded-full text-[13px]">Salva / Condividi video</button>
+              <button id="post-btn-replay" class="pressable btn-gold w-full py-3 rounded-full text-[13px]">Rigioca stesse parole</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="post-btn-new" class="pressable py-2.5 rounded-full bg-white/12 border border-white/15 text-[12px] font-bold">Nuove rime</button>
+                <button id="post-btn-setup" class="pressable py-2.5 rounded-full bg-white/12 border border-white/15 text-[12px] font-bold">Cambia beat</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mini-player contestuale libreria (appare solo in Beat) -->
+        <div id="library-mini-player">
+          <div id="lmp-cover" class="w-9 h-9 rounded-full shrink-0 border border-white/20"></div>
+          <div class="min-w-0 flex-1">
+            <div id="lmp-title" class="text-[12px] font-extrabold truncate leading-tight">Florentine</div>
+            <div id="lmp-sub" class="text-[10px] text-white/65 tabular">89 BPM · In anteprima</div>
+          </div>
+          <button id="lmp-toggle" class="pressable w-8 h-8 rounded-full bg-[#FACC15] text-[#1A103D] flex items-center justify-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- /* === [COMPONENT] LiquidGlassNav === */                   -->
+        <!-- CAPSULA UNICA LIQUID GLASS CON PLAY GIALLO AL CENTRO       -->
+        <!-- ========================================================== -->
+        <nav id="liquid-nav" class="liquid-glass-nav" aria-label="Navigazione principale">
+          <div id="nav-drop" class="liquid-glass-drop"></div>
+
+          <button data-tab="library" class="nav-item pressable relative z-10 flex flex-col items-center justify-center gap-0.5 text-white/70">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span class="text-[10px] font-bold">Beat</span>
+          </button>
+
+          <button data-tab="setup" class="nav-item pressable relative z-10 flex flex-col items-center justify-center gap-0.5 text-white">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span class="text-[10px] font-bold">Gioca</span>
+          </button>
+
+          <button id="nav-play-center" class="nav-play-btn" aria-label="Avvia partita">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" class="ml-0.5"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+
+          <button id="nav-rec-toggle" class="pressable relative z-10 flex flex-col items-center justify-center gap-0.5 text-white/70">
+            <div class="relative">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+              <span id="nav-rec-dot" class="hidden absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#FF3B5C] ring-2 ring-[#241463] rec-dot-pulse"></span>
+            </div>
+            <span id="nav-rec-label" class="text-[10px] font-bold">REC</span>
+          </button>
+
+          <button data-tab="settings" class="nav-item pressable relative z-10 flex flex-col items-center justify-center gap-0.5 text-white/70">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span class="text-[10px] font-bold">Opzioni</span>
+          </button>
+        </nav>
+
+        <!-- Backdrop comune Sheet -->
+        <div id="sheet-backdrop" class="sheet-backdrop"></div>
+
+        <!-- ========================================================== -->
+        <!-- // -> src/components/SettingsSheet.tsx                     -->
+        <!-- SHEET OPZIONI / IMPOSTAZIONI AUDIO & STORAGE               -->
+        <!-- ========================================================== -->
+        <aside id="sheet-settings" class="sheet-panel" aria-label="Impostazioni">
+          <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mt-2.5 mb-2 shrink-0"></div>
+          <div class="flex items-center justify-between px-5 pb-3 border-b border-white/10 shrink-0">
+            <h2 class="text-[17px] font-black">Opzioni & Audio</h2>
+            <button data-close-sheet class="pressable w-8 h-8 rounded-full bg-white/12 flex items-center justify-center">✕</button>
+          </div>
+          <div class="overflow-y-auto no-scrollbar p-5 space-y-5 pb-10">
+            <!-- Profilo Audio -->
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-white/60 mb-2">Profilo audio registrazione</div>
+              <div class="space-y-2">
+                <button data-profile="speaker" class="audio-profile-btn w-full text-left p-3 rounded-2xl bg-[#FACC15]/16 border border-[#FACC15]/60">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[13px] font-extrabold">Solo iPhone / Speaker</span>
+                    <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#FACC15] text-[#1A103D]">PREDEFINITO</span>
+                  </div>
+                  <p class="text-[11px] text-white/70 mt-1">Echo Cancellation ON · Beat digitale 40% · Voce boost 150% · Fase riallineata.</p>
+                </button>
+                <button data-profile="headphones" class="audio-profile-btn w-full text-left p-3 rounded-2xl bg-white/8 border border-white/12">
+                  <div class="text-[13px] font-extrabold">Cuffie / AirPods</div>
+                  <p class="text-[11px] text-white/65 mt-1">Elaborazione mic disattivata · Voce naturale isolata.</p>
+                </button>
+              </div>
+              <label class="flex items-center justify-between mt-3 px-1 cursor-pointer">
+                <div>
+                  <div class="text-[12px] font-bold">Modalità Voce Naturale (Solo Mic)</div>
+                  <div class="text-[10px] text-white/60">Cattura solo microfono con compressore e limiter</div>
+                </div>
+                <input id="opt-mic-only" type="checkbox" class="w-5 h-5 accent-[#FACC15]" />
+              </label>
+            </div>
+
+            <!-- Slider Volumi & Latenze -->
+            <div class="space-y-3.5">
+              <div>
+                <div class="flex justify-between text-[12px] font-bold mb-1"><span>Volume Base nel video</span><span id="val-beat-vol" class="tabular text-[#FACC15]">40%</span></div>
+                <input id="opt-beat-vol" type="range" min="0" max="100" value="40" class="ios-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[12px] font-bold mb-1"><span>Volume Voce nel video</span><span id="val-voice-vol" class="tabular text-[#FACC15]">150%</span></div>
+                <input id="opt-voice-vol" type="range" min="80" max="200" value="150" class="ios-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[12px] font-bold mb-1"><span>Ball Sync Lag</span><span id="val-ball-lag" class="tabular text-[#FACC15]">0 ms</span></div>
+                <input id="opt-ball-lag" type="range" min="-200" max="200" step="5" value="0" class="ios-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[12px] font-bold mb-1"><span>Mic Lag (fase)</span><span id="val-mic-lag" class="tabular text-[#FACC15]">35 ms</span></div>
+                <input id="opt-mic-lag" type="range" min="0" max="120" step="5" value="35" class="ios-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[12px] font-bold mb-1">
+                  <label class="flex items-center gap-2"><input id="opt-auto-half" type="checkbox" checked class="accent-[#FACC15]" /> Auto Half-Time sopra</label>
+                  <span id="val-auto-half" class="tabular text-[#FACC15]">125 BPM</span>
+                </div>
+                <input id="opt-half-bpm" type="range" min="110" max="150" value="125" class="ios-slider" />
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[12px] font-bold">Count-in iniziale</span>
+                <div id="opt-countin-pills" class="flex gap-1.5">
+                  <button data-ci="1" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/10">1</button>
+                  <button data-ci="2" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/10">2</button>
+                  <button data-ci="3" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#FACC15] text-[#1A103D]">3</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Drive & Storage -->
+            <div class="p-3.5 rounded-2xl bg-white/8 border border-white/12 space-y-2.5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-white/60">Link Cartella Google Drive</div>
+              <input id="opt-drive-url" type="url" value="https://drive.google.com/drive/folders/freestyle-beats-it" class="w-full px-3 py-2 rounded-xl bg-black/25 border border-white/15 text-[11px] outline-none" />
+              <div class="flex justify-between text-[11px] font-bold pt-1">
+                <span>Spazio locale IndexedDB</span>
+                <span id="opt-storage-label" class="tabular text-[#FACC15]">22.4 MB stimati</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                <div class="h-full w-[22%] bg-[#FACC15] rounded-full"></div>
+              </div>
+              <p class="text-[10px] text-white/60 leading-snug">Installa l'app su Schermata Home per proteggere le tracce salvate su iOS.</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- SHEET: Drive Drawer -->
+        <aside id="sheet-drive" class="sheet-panel" aria-label="Libreria Drive">
+          <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mt-2.5 mb-2"></div>
+          <div class="flex items-center justify-between px-5 pb-3 border-b border-white/10">
+            <h2 class="text-[17px] font-black">Libreria Google Drive</h2>
+            <button data-close-sheet class="pressable w-8 h-8 rounded-full bg-white/12 flex items-center justify-center">✕</button>
+          </div>
+          <div class="p-5 space-y-4 pb-10">
+            <p class="text-[13px] text-white/80 leading-relaxed">
+              Ascolta l'anteprima delle strumentali direttamente su Drive → scarica quella che preferisci nell'app <b>File</b> del tuo iPhone → premi <b>+ Importa</b> nella Libreria Beat.
+            </p>
+            <div id="drive-url-preview" class="p-3 rounded-xl bg-black/25 border border-white/15 text-[11px] break-all text-[#53C4FF]"></div>
+            <button id="btn-copy-drive" class="pressable btn-gold w-full py-3 rounded-full text-[13px]">Copia link cartella Drive</button>
+          </div>
+        </aside>
+
+        <!-- SHEET: Importa & Rileva BPM -->
+        <aside id="sheet-import" class="sheet-panel" aria-label="Importa brano e rileva BPM">
+          <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mt-2.5 mb-2"></div>
+          <div class="flex items-center justify-between px-5 pb-3 border-b border-white/10 shrink-0">
+            <h2 class="text-[17px] font-black">Importa & Rileva BPM</h2>
+            <button data-close-sheet class="pressable w-8 h-8 rounded-full bg-white/12 flex items-center justify-center">✕</button>
+          </div>
+          <div class="overflow-y-auto no-scrollbar p-5 space-y-4 pb-10">
+            <!-- Dropzone file -->
+            <div class="p-3.5 rounded-2xl border-2 border-dashed border-white/25 bg-white/6 text-center space-y-2">
+              <input id="imp-file" type="file" accept="audio/*" class="hidden" />
+              <div id="imp-file-label" class="text-[12px] font-bold text-white/80">Seleziona un file .mp3 / .wav / .m4a</div>
+              <div class="flex justify-center gap-2">
+                <button id="btn-pick-file" class="pressable px-3.5 py-1.5 rounded-full bg-white/15 text-[11px] font-bold">Scegli file</button>
+                <button id="btn-sim-file" class="pressable px-3.5 py-1.5 rounded-full bg-[#FACC15]/20 border border-[#FACC15]/40 text-[#FACC15] text-[11px] font-bold">Simula brano</button>
+              </div>
+              <div id="imp-scan-status" class="hidden text-[11px] font-bold text-[#4ADE80]"></div>
+            </div>
+
+            <!-- Metadati -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="imp-title" type="text" placeholder="Titolo beat" value="Nuovo Beat Demo" class="px-3 py-2 rounded-xl bg-black/25 border border-white/15 text-[12px] outline-none" />
+              <input id="imp-artist" type="text" placeholder="Artista / Producer" value="Producer Locale" class="px-3 py-2 rounded-xl bg-black/25 border border-white/15 text-[12px] outline-none" />
+            </div>
+            <select id="imp-genre" class="w-full px-3 py-2 rounded-xl bg-[#1f1154] border border-white/15 text-[12px] outline-none">
+              <option value="Boom Bap">Boom Bap</option>
+              <option value="Trap">Trap</option>
+              <option value="Drill">Drill</option>
+              <option value="Chill">Chill</option>
+            </select>
+
+            <!-- Display BPM + controlli + Tap BPM -->
+            <div class="p-3.5 rounded-2xl bg-white/8 border border-white/12 text-center space-y-2.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-white/55">BPM rilevato / manuale</div>
+              <div id="imp-bpm-display" class="tabular text-[34px] font-black text-[#FACC15] leading-none">92</div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button data-bpm-op="half" class="pressable py-1.5 rounded-xl bg-white/12 text-[11px] font-black">÷2</button>
+                <button data-bpm-op="dec" class="pressable py-1.5 rounded-xl bg-white/12 text-[12px] font-black">-1</button>
+                <button id="btn-tap-bpm" class="pressable py-1.5 rounded-xl bg-[#53C4FF] text-[#1A103D] text-[10px] font-black">TAP</button>
+                <button data-bpm-op="inc" class="pressable py-1.5 rounded-xl bg-white/12 text-[12px] font-black">+1</button>
+                <button data-bpm-op="dbl" class="pressable py-1.5 rounded-xl bg-white/12 text-[11px] font-black">×2</button>
+              </div>
+            </div>
+
+            <!-- Waveform SVG + Marker Start Offset -->
+            <div class="p-3.5 rounded-2xl bg-white/8 border border-white/12 space-y-2">
+              <div class="flex justify-between text-[11px] font-bold">
+                <span>Start Offset (salta intro)</span>
+                <span id="imp-offset-label" class="tabular text-[#FACC15]">12.0 s</span>
+              </div>
+              <div class="relative h-14 rounded-xl bg-black/30 overflow-hidden flex items-center px-1">
+                <svg id="imp-waveform" viewBox="0 0 300 50" preserveAspectRatio="none" class="w-full h-10 opacity-85"></svg>
+                <div id="imp-offset-marker" class="absolute top-0 bottom-0 w-0.5 bg-[#FACC15] shadow-[0_0_8px_#FACC15]" style="left: 20%;"></div>
+              </div>
+              <input id="imp-offset-slider" type="range" min="0" max="30" step="0.5" value="12" class="ios-slider" />
+            </div>
+
+            <button id="btn-save-import" class="pressable btn-gold w-full py-3 rounded-full text-[13px]">Salva nella libreria</button>
+          </div>
+        </aside>
+
+      </div><!-- /app-viewport -->
+
+      <div id="ios-home-indicator"></div>
+    </div><!-- /device-shell -->
+  </div><!-- /outer-stage -->
+
+  <script>
+    /* =====================================================================
+       // -> src/data/rhymeBuckets.it.json
+       Dizionario locale rime perfette italiane (25 bucket verificati)
+       ===================================================================== */
+    const RHYME_BUCKETS = [
+      { id: "omba", ending: "-ómba", words: ["bomba", "piomba", "tromba", "tomba", "colomba", "rimbomba"] },
+      { id: "iero", ending: "-ièro", words: ["mistero", "pensiero", "sentiero", "impero", "vero", "zero", "sincero", "guerriero"] },
+      { id: "iglia", ending: "-ìglia", words: ["conchiglia", "famiglia", "meraviglia", "bottiglia", "briglia", "stoviglia", "sbadiglia", "assomiglia"] },
+      { id: "oco", ending: "-òco", words: ["gioco", "fuoco", "poco", "loco", "cuoco", "invoco"] },
+      { id: "ore", ending: "-óre", words: ["cuore", "amore", "rumore", "colore", "dolore", "valore", "furore", "calore", "sudore", "motore"] },
+      { id: "ente", ending: "-énte", words: ["mente", "gente", "presente", "assente", "potente", "corrente", "serpente", "sorgente", "ardente"] },
+      { id: "ima", ending: "-ìma", words: ["rima", "cima", "prima", "stima", "clima", "esprima", "opprima"] },
+      { id: "otte", ending: "-òtte", words: ["notte", "lotte", "grotte", "rotte", "frotte", "dotte"] },
+      { id: "ella", ending: "-èlla", words: ["stella", "bella", "sella", "cella", "favella", "scodella", "padella", "sorella", "fiammella"] },
+      { id: "ondo", ending: "-óndo", words: ["mondo", "fondo", "secondo", "tondo", "profondo", "giocondo", "biondo", "fecondo"] },
+      { id: "uce", ending: "-ùce", words: ["luce", "produce", "conduce", "induce", "riduce", "seduce", "riluce"] },
+      { id: "ace", ending: "-àce", words: ["pace", "piace", "tace", "giace", "capace", "audace", "verace", "brace"] },
+      { id: "ino", ending: "-ìno", words: ["cammino", "destino", "vino", "mattino", "vicino", "bambino", "giardino", "mulino", "cucino"] },
+      { id: "erra", ending: "-èrra", words: ["terra", "guerra", "serra", "afferra", "sotterra", "rinserra"] },
+      { id: "are", ending: "-àre", words: ["mare", "volare", "sognare", "cantare", "ballare", "restare", "parlare", "brillare", "gridare", "salvare"] },
+      { id: "ola", ending: "-òla", words: ["parola", "vola", "sola", "gola", "scuola", "viola", "consola", "lenzuola"] },
+      { id: "ita", ending: "-ìta", words: ["vita", "salita", "ferita", "infinita", "partita", "finita", "unita", "vestita"] },
+      { id: "ama", ending: "-àma", words: ["fama", "chiama", "lama", "trama", "brama", "ama", "reclama", "dama"] },
+      { id: "one", ending: "-óne", words: ["leone", "canzone", "stagione", "passione", "ragione", "prigione", "pallone", "balcone", "campione"] },
+      { id: "oro", ending: "-òro", words: ["oro", "loro", "tesoro", "lavoro", "coro", "alloro", "ristoro", "decoro"] },
+      { id: "aggio", ending: "-àggio", words: ["viaggio", "coraggio", "raggio", "saggio", "passaggio", "messaggio", "paesaggio", "miraggio"] },
+      { id: "ura", ending: "-ùra", words: ["paura", "sicura", "dura", "mura", "cura", "scura", "altura", "avventura", "misura", "futura"] },
+      { id: "esta", ending: "-èsta", words: ["festa", "testa", "resta", "foresta", "tempesta", "presta", "cresta", "desta"] },
+      { id: "ada", ending: "-àda", words: ["strada", "spada", "bada", "vada", "cada", "contrada"] },
+      { id: "orto", ending: "-òrto", words: ["porto", "torto", "corto", "morto", "conforto", "risorto", "trasporto", "sopporto"] }
+    ];
+
+    const RHYME_COLORS = [
+      { bg: "#FF9F24", border: "#CE7008" },
+      { bg: "#53C4FF", border: "#218AC9" },
+      { bg: "#4ADE80", border: "#1FA350" },
+      { bg: "#FF6B93", border: "#C93A62" }
+    ];
+
+    const SETUP_PACKS = [
+      { name: "Classico Italiano", words: ["piomba", "bomba", "mistero", "pensiero"], colors: [0, 0, 1, 1] },
+      { name: "Strada & Urban", words: ["strada", "spada", "notte", "grotte"], colors: [2, 2, 0, 0] },
+      { name: "Flow Veloce", words: ["luce", "produce", "gioco", "fuoco"], colors: [1, 1, 3, 3] },
+      { name: "Rime Dure", words: ["terra", "guerra", "rima", "cima"], colors: [3, 3, 2, 2] }
+    ];
+
+    const DEFAULT_BEATS = [
+      { id: "b1", title: "Florentine", artist: "Bizzle Beats", bpm: 89, offset: 16, duration: 156, genre: "Chill Boom Bap", filterTag: "Boom Bap", source: "default", fav: true, grad: "linear-gradient(135deg,#FF9F24,#6A42F4)" },
+      { id: "b2", title: "Roses", artist: "Bizzle Beats", bpm: 88, offset: 8, duration: 142, genre: "Boom Bap", filterTag: "Boom Bap", source: "default", fav: false, grad: "linear-gradient(135deg,#FF6B93,#3D1FA8)" },
+      { id: "b3", title: "Midnight Napoli", artist: "Studio Sud", bpm: 94, offset: 12, duration: 168, genre: "Boom Bap", filterTag: "Boom Bap", source: "default", fav: true, grad: "linear-gradient(135deg,#53C4FF,#251278)" },
+      { id: "b4", title: "Trap Vicoli", artist: "Killa Beats", bpm: 138, offset: 10, duration: 150, genre: "Trap", filterTag: "Trap", source: "default", fav: false, grad: "linear-gradient(135deg,#4ADE80,#1D1247)" },
+      { id: "b5", title: "Breeze 84", artist: "LoFi Wave", bpm: 84, offset: 4, duration: 134, genre: "Chill", filterTag: "Chill", source: "default", fav: false, grad: "linear-gradient(135deg,#FACC15,#5A30E2)" }
+    ];
+
+    /* =====================================================================
+       // -> src/core/rhymeEngine.ts
+       Generatore rime baciate / alternate senza ripetizioni ravvicinate
+       ===================================================================== */
+    function generateSessionBars(totalBars, scheme, fillMode) {
+      const bars = [];
+      let lastBucketIdx = -1;
+      let lastColorIdx = -1;
+      const usedWords = new Set();
+
+      const pickBucket = () => {
+        let idx = Math.floor(Math.random() * RHYME_BUCKETS.length);
+        if (idx === lastBucketIdx) idx = (idx + 1) % RHYME_BUCKETS.length;
+        lastBucketIdx = idx;
+        return RHYME_BUCKETS[idx];
+      };
+
+      const pickColor = () => {
+        let idx = (lastColorIdx + 1) % RHYME_COLORS.length;
+        lastColorIdx = idx;
+        return RHYME_COLORS[idx];
+      };
+
+      const takeWords = (bucket, count) => {
+        const available = bucket.words.filter((w) => !usedWords.has(w));
+        const pool = available.length >= count ? available : [...bucket.words];
+        if (available.length < count) usedWords.clear();
+        const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+        shuffled.forEach((w) => usedWords.add(w));
+        return shuffled;
+      };
+
+      let i = 0;
+      while (i < totalBars) {
+        if (scheme === "NONE") {
+          bars.push({ barNum: i + 1, word: "", color: null, show: false });
+          i += 1;
+        } else if (scheme === "AABB") {
+          const b = pickBucket(), c = pickColor(), [w1, w2] = takeWords(b, 2);
+          bars.push({ barNum: i + 1, word: w1, color: c, show: fillMode === "all" || fillMode === "first" });
+          if (i + 1 < totalBars) {
+            bars.push({ barNum: i + 2, word: w2, color: c, show: fillMode === "all" || fillMode === "last" });
+          }
+          i += 2;
+        } else if (scheme === "ABAB") {
+          const bA = pickBucket(), cA = pickColor(), [a1, a2] = takeWords(bA, 2);
+          const bB = pickBucket(), cB = pickColor(), [b1, b2] = takeWords(bB, 2);
+          const group = [
+            { word: a1, color: cA, pos: "first" },
+            { word: b1, color: cB, pos: "first" },
+            { word: a2, color: cA, pos: "last" },
+            { word: b2, color: cB, pos: "last" }
+          ];
+          group.forEach((g, idx) => {
+            if (i + idx < totalBars) {
+              const show = fillMode === "all" || (fillMode === "first" && g.pos === "first") || (fillMode === "last" && g.pos === "last");
+              bars.push({ barNum: i + idx + 1, word: g.word, color: g.color, show });
+            }
+          });
+          i += 4;
+        } else if (scheme === "AAAA") {
+          const b = pickBucket(), c = pickColor(), ws = takeWords(b, 4);
+          ws.forEach((w, idx) => {
+            if (i + idx < totalBars) {
+              const show = fillMode === "all" || (fillMode === "first" && idx === 0) || (fillMode === "last" && idx === 3);
+              bars.push({ barNum: i + idx + 1, word: w, color: c, show });
+            }
+          });
+          i += 4;
+        }
+      }
+      return bars;
+    }
+
+    /* =====================================================================
+       Stato globale dell'app
+       ===================================================================== */
+    const state = {
+      activeTab: "setup",
+      packIdx: 0,
+      scheme: "AABB",
+      fillMode: "all",
+      duration: 32,
+      beats: [...DEFAULT_BEATS],
+      activeBeatId: "b1",
+      libFilter: "all",
+      libSort: "bpm_desc",
+      searchQuery: "",
+      previewPlaying: false,
+      previewTime: 16,
+      recEnabled: false,
+      recLayout: "split", // "split" | "full"
+      halfTimeManual: false,
+      autoHalfTime: true,
+      autoHalfThreshold: 125,
+      countInBars: 3,
+      metronomeOn: false,
+      ballLagMs: 0,
+      micLagMs: 35,
+      beatRecVol: 40,
+      voiceRecVol: 150,
+      audioProfile: "speaker",
+      driveUrl: "https://drive.google.com/drive/folders/freestyle-beats-it",
+      // Stage engine
+      inStage: false,
+      isPaused: false,
+      sessionBars: [],
+      beatFloat: -12, // parte da count-in (-3 barre)
+      lastFrameTime: 0,
+      lastClickBeat: -999,
+      elapsedRecSec: 0,
+      audioCtx: null,
+      tapTimes: []
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
+    const fmtTime = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    const activeBeat = () => state.beats.find((b) => b.id === state.activeBeatId) || state.beats[0];
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("#toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    /* Switcher Desktop Cornice / Espanso */
+    $("#btn-mode-framed").addEventListener("click", () => {
+      $("#outer-stage").className = "framed";
+      $("#btn-mode-framed").className = "px-3 py-1 rounded-full bg-[#FACC15] text-[#1A103D] transition-all";
+      $("#btn-mode-expanded").className = "px-3 py-1 rounded-full text-white/75 hover:text-white transition-all";
+    });
+    $("#btn-mode-expanded").addEventListener("click", () => {
+      $("#outer-stage").className = "expanded";
+      $("#btn-mode-expanded").className = "px-3 py-1 rounded-full bg-[#FACC15] text-[#1A103D] transition-all";
+      $("#btn-mode-framed").className = "px-3 py-1 rounded-full text-white/75 hover:text-white transition-all";
+    });
+
+    /* Navigazione & Liquid Glass Drop */
+    function updateNavDrop(index) {
+      const drop = $("#nav-drop");
+      drop.style.transform = `translateX(${index * 100}%)`;
+    }
+
+    function switchTab(tab) {
+      if (tab === "settings") {
+        openSheet("sheet-settings");
+        return;
+      }
+      state.activeTab = tab;
+      state.inStage = false;
+      $("#view-setup").classList.toggle("hidden-view", tab !== "setup");
+      $("#view-library").classList.toggle("hidden-view", tab !== "library");
+      $("#view-stage").classList.add("hidden-view");
+      $("#view-post").classList.add("hidden-view");
+      $("#liquid-nav").classList.remove("nav-hidden");
+
+      const map = { library: 0, setup: 1, settings: 4 };
+      updateNavDrop(map[tab] ?? 1);
+      $$(".nav-item").forEach((b) => {
+        const isAct = b.dataset.tab === tab;
+        b.classList.toggle("text-white", isAct);
+        b.classList.toggle("text-white/70", !isAct);
+      });
+      updateMiniPlayerVisibility();
+    }
+
+    $$(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    $("#btn-change-beat").addEventListener("click", () => switchTab("library"));
+
+    /* Sheet Manager */
+    function openSheet(id) {
+      $("#sheet-backdrop").classList.add("open");
+      $$(".sheet-panel").forEach((p) => p.classList.toggle("open", p.id === id));
+      if (id === "sheet-drive") $("#drive-url-preview").textContent = state.driveUrl;
+    }
+    function closeAllSheets() {
+      $("#sheet-backdrop").classList.remove("open");
+      $$(".sheet-panel").forEach((p) => p.classList.remove("open"));
+    }
+    $("#sheet-backdrop").addEventListener("click", closeAllSheets);
+    $$("[data-close-sheet]").forEach((b) => b.addEventListener("click", closeAllSheets));
+
+    /* REC Toggle sincronizzato tra Setup e Liquid Glass Nav */
+    function toggleRec() {
+      state.recEnabled = !state.recEnabled;
+      $("#nav-rec-dot").classList.toggle("hidden", !state.recEnabled);
+      $("#nav-rec-label").textContent = state.recEnabled ? "REC ON" : "REC";
+      $("#nav-rec-toggle").classList.toggle("text-[#FF6B93]", state.recEnabled);
+      $("#nav-rec-toggle").classList.toggle("text-white/70", !state.recEnabled);
+
+      $("#setup-rec-dot").className = state.recEnabled
+        ? "w-2.5 h-2.5 rounded-full bg-[#FF3B5C] rec-dot-pulse"
+        : "w-2.5 h-2.5 rounded-full bg-white/40";
+      $("#setup-rec-label").textContent = state.recEnabled
+        ? `Fotocamera REC: ON (${state.recLayout === "split" ? "Split-Screen" : "Full Cam"})`
+        : "Fotocamera REC: OFF";
+      $("#setup-audio-shortcut").classList.toggle("hidden", !state.recEnabled);
+      showToast(state.recEnabled ? "Fotocamera frontale armata" : "Registrazione video disattivata");
+    }
+    $("#nav-rec-toggle").addEventListener("click", toggleRec);
+    $("#setup-rec-pill").addEventListener("click", toggleRec);
+    $("#setup-audio-shortcut").addEventListener("click", () => openSheet("sheet-settings"));
+
+    /* SetupView: rendering mini-griglia & beat card */
+    function renderSetupPack() {
+      const pack = SETUP_PACKS[state.packIdx];
+      $("#setup-pack-name").textContent = pack.name;
+      const grid = $("#setup-preview-grid");
+      grid.style.opacity = "0";
+      grid.style.transform = "scale(0.97)";
+      setTimeout(() => {
+        grid.innerHTML = pack.words.map((word, r) => {
+          const c = RHYME_COLORS[pack.colors[r]];
+          return `
+            <div class="h-7 rounded-lg bg-[#150b42]/60 border border-white/10"></div>
+            <div class="h-7 rounded-lg ${r === 0 ? "bg-[#ded6ff]/85" : "bg-[#150b42]/60"} border border-white/10"></div>
+            <div class="h-7 rounded-lg bg-[#150b42]/60 border border-white/10"></div>
+            <div class="h-7 rounded-lg rhyme-chip text-[9px] flex items-center justify-center px-0.5 truncate" style="background:${c.bg};border-bottom-color:${c.border}">${word}</div>
+          `;
+        }).join("");
+        grid.style.opacity = "1";
+        grid.style.transform = "scale(1)";
+      }, 90);
+    }
+
+    $("#pack-prev").addEventListener("click", () => {
+      state.packIdx = (state.packIdx - 1 + SETUP_PACKS.length) % SETUP_PACKS.length;
+      renderSetupPack();
+    });
+    $("#pack-next").addEventListener("click", () => {
+      state.packIdx = (state.packIdx + 1) % SETUP_PACKS.length;
+      renderSetupPack();
+    });
+
+    function bindPillGroup(containerId, attr, onSelect) {
+      const group = $(containerId);
+      group.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll("button").forEach((b) => {
+            b.classList.remove("bg-[#FACC15]", "text-[#1A103D]", "font-extrabold");
+            b.classList.add("bg-white/10", "text-white/80", "font-bold");
+          });
+          btn.classList.remove("bg-white/10", "text-white/80", "font-bold");
+          btn.classList.add("bg-[#FACC15]", "text-[#1A103D]", "font-extrabold");
+          onSelect(btn.getAttribute(attr));
+        });
+      });
+    }
+    bindPillGroup("#scheme-pills", "data-scheme", (v) => (state.scheme = v));
+    bindPillGroup("#fill-pills", "data-fill", (v) => (state.fillMode = v));
+    bindPillGroup("#dur-pills", "data-dur", (v) => (state.duration = v === "full" ? 48 : parseInt(v, 10)));
+
+    function renderActiveBeatUI() {
+      const b = activeBeat();
+      $("#setup-beat-cover").style.background = b.grad;
+      $("#setup-beat-title").textContent = b.title;
+      $("#setup-beat-artist").textContent = b.artist;
+      $("#setup-beat-bpm").textContent = `${b.bpm} BPM`;
+      $("#setup-beat-genre").textContent = b.genre;
+      $("#setup-seek").max = b.duration;
+      $("#setup-seek").value = state.previewTime;
+      $("#setup-time-cur").textContent = fmtTime(state.previewTime);
+      $("#setup-time-tot").textContent = fmtTime(b.duration);
+
+      $("#lmp-cover").style.background = b.grad;
+      $("#lmp-title").textContent = b.title;
+      $("#lmp-sub").textContent = `${b.bpm} BPM · ${state.previewPlaying ? "In anteprima" : "Selezionato"}`;
+    }
+
+    function updateMiniPlayerVisibility() {
+      const show = state.activeTab === "library" && state.previewPlaying;
+      $("#library-mini-player").classList.toggle("visible", show);
+    }
+
+    let previewInterval = null;
+    function togglePreviewPlay() {
+      state.previewPlaying = !state.previewPlaying;
+      $("#setup-preview-icon").innerHTML = state.previewPlaying
+        ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+      clearInterval(previewInterval);
+      if (state.previewPlaying) {
+        previewInterval = setInterval(() => {
+          const b = activeBeat();
+          state.previewTime = (state.previewTime + 0.5) % b.duration;
+          $("#setup-seek").value = state.previewTime;
+          $("#setup-time-cur").textContent = fmtTime(state.previewTime);
+        }, 500);
+      }
+      renderActiveBeatUI();
+      updateMiniPlayerVisibility();
+      renderLibrary();
+    }
+    $("#setup-play-preview").addEventListener("click", togglePreviewPlay);
+    $("#lmp-toggle").addEventListener("click", togglePreviewPlay);
+    $("#setup-seek").addEventListener("input", (e) => {
+      state.previewTime = Number(e.target.value);
+      $("#setup-time-cur").textContent = fmtTime(state.previewTime);
+    });
+    $("#setup-prev-beat").addEventListener("click", () => {
+      const idx = state.beats.findIndex((b) => b.id === state.activeBeatId);
+      state.activeBeatId = state.beats[(idx - 1 + state.beats.length) % state.beats.length].id;
+      state.previewTime = activeBeat().offset;
+      renderActiveBeatUI();
+      renderLibrary();
+    });
+    $("#setup-next-beat").addEventListener("click", () => {
+      const idx = state.beats.findIndex((b) => b.id === state.activeBeatId);
+      state.activeBeatId = state.beats[(idx + 1) % state.beats.length].id;
+      state.previewTime = activeBeat().offset;
+      renderActiveBeatUI();
+      renderLibrary();
+    });
+    $("#setup-shuffle").addEventListener("click", (e) => e.currentTarget.classList.toggle("text-[#FACC15]"));
+    $("#setup-repeat").addEventListener("click", (e) => e.currentTarget.classList.toggle("text-[#FACC15]"));
+
+    /* LibraryView: ricerca, filtri, ordinamento, preferiti */
+    function renderLibrary() {
+      let list = [...state.beats];
+      if (state.libFilter === "default") list = list.filter((b) => b.source === "default");
+      else if (state.libFilter === "local") list = list.filter((b) => b.source === "local");
+      else if (state.libFilter === "fav") list = list.filter((b) => b.fav);
+      else if (state.libFilter !== "all") list = list.filter((b) => b.filterTag === state.libFilter);
+
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.toLowerCase();
+        list = list.filter((b) => b.title.toLowerCase().includes(q) || b.artist.toLowerCase().includes(q) || String(b.bpm).includes(q));
+      }
+
+      if (state.libSort === "bpm_desc") list.sort((a, b) => b.bpm - a.bpm);
+      else if (state.libSort === "name") list.sort((a, b) => a.title.localeCompare(b.title));
+      else if (state.libSort === "artist") list.sort((a, b) => a.artist.localeCompare(b.artist));
+
+      $("#lib-count-badge").textContent = `${state.beats.length} tracce`;
+      const container = $("#lib-list");
+      container.innerHTML = list.map((b) => {
+        const isSel = b.id === state.activeBeatId;
+        const playingEq = isSel && state.previewPlaying;
+        return `
+          <div data-beat-id="${b.id}" class="beat-row glass-card !rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer ${isSel ? "ring-1 ring-[#FACC15]" : ""}">
+            <div class="w-11 h-11 rounded-xl shrink-0 relative flex items-center justify-center" style="background:${b.grad}">
+              ${playingEq ? `<div class="flex items-end gap-[2px] h-4"><span class="eq-bar" style="height:12px"></span><span class="eq-bar" style="height:16px;animation-delay:0.2s"></span><span class="eq-bar" style="height:10px;animation-delay:0.4s"></span></div>` : ""}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[13px] font-extrabold truncate">${b.title}</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white/70">${b.source === "default" ? "Default" : "Locale"}</span>
+              </div>
+              <div class="text-[11px] text-white/60 truncate">${b.artist} · ${b.genre} · Offset ${fmtTime(b.offset)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="tabular text-[12px] font-black text-[#FACC15]">${b.bpm}</span>
+              <button data-fav-id="${b.id}" class="fav-btn p-1 text-[14px] ${b.fav ? "text-[#FF6B93]" : "text-white/35"}" aria-label="Preferito">♥</button>
+              <button data-use-id="${b.id}" class="use-btn px-2.5 py-1 rounded-full bg-white/14 text-[10px] font-extrabold">Usa</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="text-center text-[12px] text-white/55 py-8">Nessuna traccia trovata.</div>`;
+
+      container.querySelectorAll(".fav-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const b = state.beats.find((x) => x.id === btn.dataset.favId);
+          if (b) { b.fav = !b.fav; renderLibrary(); }
+        });
+      });
+      container.querySelectorAll(".use-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.activeBeatId = btn.dataset.useId;
+          state.previewTime = activeBeat().offset;
+          renderActiveBeatUI();
+          switchTab("setup");
+          showToast(`Selezionato: ${activeBeat().title}`);
+        });
+      });
+      container.querySelectorAll(".beat-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          state.activeBeatId = row.dataset.beatId;
+          state.previewTime = activeBeat().offset;
+          if (!state.previewPlaying) togglePreviewPlay();
+          else { renderActiveBeatUI(); renderLibrary(); }
+        });
+      });
+    }
+
+    $("#lib-search").addEventListener("input", (e) => { state.searchQuery = e.target.value; renderLibrary(); });
+    $("#lib-sort-btn").addEventListener("click", () => {
+      const order = ["bpm_desc", "name", "artist"];
+      const labels = { bpm_desc: "Ordine: BPM ↓", name: "Ordine: Nome A-Z", artist: "Ordine: Artista" };
+      state.libSort = order[(order.indexOf(state.libSort) + 1) % order.length];
+      $("#lib-sort-btn").textContent = labels[state.libSort];
+      renderLibrary();
+    });
+    $$(".lib-filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        $$(".lib-filter-pill").forEach((p) => {
+          p.className = "lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-white/80";
+        });
+        pill.className = "lib-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-[#FACC15] text-[#1A103D]";
+        state.libFilter = pill.dataset.filter;
+        renderLibrary();
+      });
+    });
+
+    $("#btn-open-drive").addEventListener("click", () => openSheet("sheet-drive"));
+    $("#btn-copy-drive").addEventListener("click", () => {
+      const ta = document.createElement("textarea");
+      ta.value = state.driveUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("Link Drive copiato"); } catch { showToast("Link pronto"); }
+      document.body.removeChild(ta);
+    });
+
+    /* Modale Importa & Rileva BPM + Tap BPM */
+    let importBpm = 92;
+    function drawImportWaveform() {
+      const svg = $("#imp-waveform");
+      let bars = "";
+      for (let x = 2; x < 298; x += 6) {
+        const amp = x < 55 ? 8 + (x % 7) : 14 + Math.abs(Math.sin(x * 0.14)) * 28;
+        bars += `<rect x="${x}" y="${25 - amp / 2}" width="3.5" height="${amp}" rx="1.5" fill="${x >= 55 ? "#FACC15" : "#FFFFFF"}" opacity="${x >= 55 ? "0.9" : "0.45"}"/>`;
+      }
+      svg.innerHTML = bars;
+    }
+    $("#btn-open-import").addEventListener("click", () => { drawImportWaveform(); openSheet("sheet-import"); });
+    $("#btn-pick-file").addEventListener("click", () => $("#imp-file").click());
+    $("#imp-file").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      $("#imp-file-label").textContent = f.name;
+      $("#imp-title").value = f.name.replace(/\.[^/.]+$/, "");
+      runFakeBpmScan();
+    });
+    $("#btn-sim-file").addEventListener("click", () => {
+      $("#imp-file-label").textContent = "underground_session_96bpm.mp3";
+      $("#imp-title").value = "Underground Session";
+      runFakeBpmScan();
+    });
+    function runFakeBpmScan() {
+      const st = $("#imp-scan-status");
+      st.classList.remove("hidden");
+      st.textContent = "Analisi energia cassa...";
+      setTimeout(() => (st.textContent = "Autocorrelazione 60–180 BPM..."), 500);
+      setTimeout(() => {
+        importBpm = 96;
+        $("#imp-bpm-display").textContent = importBpm;
+        st.textContent = "Stima completata: 96 BPM · Offset 12.0s";
+      }, 1050);
+    }
+    $$("[data-bpm-op]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const op = btn.dataset.bpmOp;
+        if (op === "half") importBpm = Math.max(50, Math.round(importBpm / 2));
+        if (op === "dbl") importBpm = Math.min(200, Math.round(importBpm * 2));
+        if (op === "dec") importBpm = Math.max(50, importBpm - 1);
+        if (op === "inc") importBpm = Math.min(200, importBpm + 1);
+        $("#imp-bpm-display").textContent = importBpm;
+      });
+    });
+    $("#btn-tap-bpm").addEventListener("click", () => {
+      const now = performance.now();
+      state.tapTimes.push(now);
+      if (state.tapTimes.length > 6) state.tapTimes.shift();
+      if (state.tapTimes.length >= 2) {
+        const diffs = [];
+        for (let i = 1; i < state.tapTimes.length; i++) diffs.push(state.tapTimes[i] - state.tapTimes[i - 1]);
+        const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+        importBpm = Math.min(200, Math.max(50, Math.round(60000 / avg)));
+        $("#imp-bpm-display").textContent = importBpm;
+      }
+    });
+    $("#imp-offset-slider").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      $("#imp-offset-label").textContent = `${v.toFixed(1)} s`;
+      $("#imp-offset-marker").style.left = `${(v / 30) * 100}%`;
+    });
+    $("#btn-save-import").addEventListener("click", () => {
+      const title = $("#imp-title").value.trim() || "Beat Importato";
+      const artist = $("#imp-artist").value.trim() || "Locale";
+      const genre = $("#imp-genre").value;
+      const offset = Number($("#imp-offset-slider").value);
+      const id = "loc-" + Date.now();
+      state.beats.unshift({
+        id, title, artist, bpm: importBpm, offset, duration: 160, genre, filterTag: genre, source: "local", fav: false,
+        grad: "linear-gradient(135deg,#FACC15,#FF6B93)"
+      });
+      state.activeBeatId = id;
+      closeAllSheets();
+      renderLibrary();
+      renderActiveBeatUI();
+      showToast(`Salvato "${title}" (${importBpm} BPM)`);
+    });
+
+    /* Settings Sheet binding */
+    $$(".audio-profile-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.audioProfile = btn.dataset.profile;
+        $$(".audio-profile-btn").forEach((b) => {
+          b.className = "audio-profile-btn w-full text-left p-3 rounded-2xl bg-white/8 border border-white/12";
+        });
+        btn.className = "audio-profile-btn w-full text-left p-3 rounded-2xl bg-[#FACC15]/16 border border-[#FACC15]/60";
+      });
+    });
+    $("#opt-beat-vol").addEventListener("input", (e) => { state.beatRecVol = Number(e.target.value); $("#val-beat-vol").textContent = `${state.beatRecVol}%`; });
+    $("#opt-voice-vol").addEventListener("input", (e) => { state.voiceRecVol = Number(e.target.value); $("#val-voice-vol").textContent = `${state.voiceRecVol}%`; });
+    $("#opt-ball-lag").addEventListener("input", (e) => { state.ballLagMs = Number(e.target.value); $("#val-ball-lag").textContent = `${state.ballLagMs} ms`; });
+    $("#opt-mic-lag").addEventListener("input", (e) => { state.micLagMs = Number(e.target.value); $("#val-mic-lag").textContent = `${state.micLagMs} ms`; });
+    $("#opt-half-bpm").addEventListener("input", (e) => { state.autoHalfThreshold = Number(e.target.value); $("#val-auto-half").textContent = `${state.autoHalfThreshold} BPM`; });
+    $("#opt-auto-half").addEventListener("change", (e) => (state.autoHalfTime = e.target.checked));
+    $("#opt-drive-url").addEventListener("change", (e) => (state.driveUrl = e.target.value.trim() || state.driveUrl));
+    $$("#opt-countin-pills button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.countInBars = Number(btn.dataset.ci);
+        $$("#opt-countin-pills button").forEach((b) => (b.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-white/10"));
+        btn.className = "px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#FACC15] text-[#1A103D]";
+      });
+    });
+
+    /* =====================================================================
+       // -> src/core/beatClock.ts
+       Motore Stage 5×4, Count-in, Metronomo Web Audio & Pallina Parabolica
+       ===================================================================== */
+    const ROW_H = 54;
+    const ROW_GAP = 6;
+    const ROW_STEP = ROW_H + ROW_GAP;
+    let rafId = null;
+
+    function playClick(isDownbeat) {
+      if (!state.metronomeOn) return;
+      try {
+        if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = isDownbeat ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(isDownbeat ? 150 : 620, state.audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isDownbeat ? 48 : 220, state.audioCtx.currentTime + 0.06);
+        gain.gain.setValueAtTime(isDownbeat ? 0.25 : 0.08, state.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.07);
+        osc.connect(gain).connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + 0.075);
+      } catch {}
+    }
+
+    function getEffectiveBpm() {
+      const base = activeBeat().bpm;
+      const autoHalf = state.autoHalfTime && base >= state.autoHalfThreshold;
+      return (state.halfTimeManual || autoHalf) ? base / 2 : base;
+    }
+
+    function applyStageLayout() {
+      const cam = $("#stage-cam-container");
+      const btn = $("#stage-layout-btn");
+      const soloLogo = $("#stage-solo-logo");
+      const body = $("#stage-body");
+
+      if (!state.recEnabled) {
+        cam.classList.add("hidden");
+        cam.style.position = "relative";
+        cam.style.height = "0";
+        btn.classList.add("hidden");
+        soloLogo.classList.remove("hidden");
+        body.style.background = "";
+      } else if (state.recLayout === "split") {
+        cam.classList.remove("hidden");
+        cam.style.position = "relative";
+        cam.style.inset = "";
+        cam.style.height = "34%";
+        cam.style.borderRadius = "0 0 24px 24px";
+        btn.classList.remove("hidden");
+        btn.textContent = "Split";
+        soloLogo.classList.add("hidden");
+        $("#stage-grid-panel").style.background = "transparent";
+      } else {
+        cam.classList.remove("hidden");
+        cam.style.position = "absolute";
+        cam.style.inset = "0";
+        cam.style.height = "100%";
+        cam.style.borderRadius = "0";
+        btn.classList.remove("hidden");
+        btn.textContent = "Full";
+        soloLogo.classList.add("hidden");
+        $("#stage-grid-panel").style.background = "linear-gradient(180deg, rgba(20,9,60,0.08) 0%, rgba(20,9,60,0.68) 45%, rgba(16,7,48,0.88) 100%)";
+      }
+    }
+
+    function renderStageGridRows() {
+      const track = $("#grid-track");
+      const countInRows = [];
+      for (let i = state.countInBars; i >= 1; i--) {
+        countInRows.push({ barNum: -i, word: "", color: null, show: false, isCountIn: true });
+      }
+      const allRows = [...countInRows, ...state.sessionBars];
+      track.innerHTML = allRows.map((row, idx) => {
+        const chipHtml = row.show && row.word
+          ? `<div class="w-full h-full rounded-[10px] rhyme-chip text-[11px] flex items-center justify-center px-1 truncate" style="background:${row.color.bg};border-bottom-color:${row.color.border}">${row.word}</div>`
+          : "";
+        return `
+          <div class="grid-row flex items-center gap-1.5" data-row-idx="${idx}" style="height:${ROW_H}px;margin-bottom:${ROW_GAP}px">
+            <span class="tabular w-5 text-right text-[10px] font-bold text-white/45 shrink-0">${row.barNum}</span>
+            <div class="flex-1 grid grid-cols-4 gap-1.5 h-full">
+              <div class="stage-cell ${row.isCountIn ? "is-countin" : ""}" data-cell="${idx}-0"></div>
+              <div class="stage-cell ${row.isCountIn ? "is-countin" : ""}" data-cell="${idx}-1"></div>
+              <div class="stage-cell ${row.isCountIn ? "is-countin" : ""}" data-cell="${idx}-2"></div>
+              <div class="stage-cell ${row.isCountIn ? "is-countin" : ""} overflow-hidden" data-cell="${idx}-3">${chipHtml}</div>
+            </div>
+            <span class="tabular w-5 text-left text-[10px] font-bold text-white/45 shrink-0">${row.barNum}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startStage(reuseWords = false) {
+      if (state.previewPlaying) togglePreviewPlay();
+      if (!reuseWords || !state.sessionBars.length) {
+        state.sessionBars = generateSessionBars(state.duration, state.scheme, state.fillMode);
+      }
+      state.inStage = true;
+      state.isPaused = false;
+      state.elapsedRecSec = 0;
+      state.beatFloat = -(state.countInBars * 4);
+      state.lastClickBeat = -999;
+      state.lastFrameTime = performance.now();
+
+      $("#view-setup").classList.add("hidden-view");
+      $("#view-library").classList.add("hidden-view");
+      $("#view-post").classList.add("hidden-view");
+      $("#view-stage").classList.remove("hidden-view");
+      $("#liquid-nav").classList.add("nav-hidden");
+      $("#library-mini-player").classList.remove("visible");
+      $("#stage-pause-overlay").classList.add("hidden");
+
+      const b = activeBeat();
+      $("#stage-mp-cover").style.background = b.grad;
+      $("#stage-mp-title").textContent = b.title;
+      updateStageBpmBadge();
+      applyStageLayout();
+      renderStageGridRows();
+      updatePlayPauseIcon();
+
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(stageLoop);
+    }
+
+    function updateStageBpmBadge() {
+      const eff = getEffectiveBpm();
+      $("#stage-bpm-badge").textContent = `${Math.round(eff)} BPM`;
+      const isHalf = eff < activeBeat().bpm;
+      $("#stage-half-btn").className = isHalf
+        ? "pressable px-2.5 py-1 rounded-full text-[11px] font-black bg-[#FACC15] text-[#1A103D]"
+        : "pressable px-2.5 py-1 rounded-full text-[11px] font-black bg-white/15 border border-white/20 backdrop-blur-md";
+    }
+
+    function updatePlayPauseIcon() {
+      $("#stage-play-icon").innerHTML = state.isPaused
+        ? '<path d="M8 5v14l11-7z"/>'
+        : '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+    }
+
+    function stageLoop(now) {
+      if (!state.inStage) return;
+      const dt = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+      state.lastFrameTime = now;
+
+      if (!state.isPaused) {
+        const bps = getEffectiveBpm() / 60;
+        state.beatFloat += dt * bps;
+        if (state.recEnabled) state.elapsedRecSec += dt;
+      }
+
+      const countInBeats = state.countInBars * 4;
+      const totalBeats = state.sessionBars.length * 4;
+      if (state.beatFloat >= totalBeats) {
+        openPostSession();
+        return;
+      }
+
+      const relBeat = state.beatFloat + countInBeats; // >= 0
+      const activeRowIdx = Math.floor(relBeat / 4);
+      const colFloat = relBeat % 4;
+      const activeColIdx = Math.floor(colFloat);
+      const frac = colFloat - activeColIdx;
+
+      // Metronomo audio demo
+      if (!state.isPaused && Math.floor(relBeat) !== state.lastClickBeat) {
+        state.lastClickBeat = Math.floor(relBeat);
+        playClick(activeColIdx === 0);
+      }
+
+      // Aggiorna label barra & progress
+      const barNum = state.beatFloat < 0 ? Math.floor(state.beatFloat / 4) : Math.floor(state.beatFloat / 4) + 1;
+      $("#stage-mp-bar").textContent = `Barra ${barNum}`;
+      const prog = Math.max(0, Math.min(100, (state.beatFloat / totalBeats) * 100));
+      $("#stage-mp-progress").style.width = `${prog}%`;
+      if (state.recEnabled) $("#stage-rec-timer").textContent = `REC ${fmtTime(state.elapsedRecSec)}`;
+
+      // Scorrimento fluido righe centrando riga attiva su indice 2
+      const viewport = $("#grid-viewport");
+      const track = $("#grid-track");
+      const targetY = 120 - activeRowIdx * ROW_STEP - ROW_H / 2;
+      track.style.transform = `translate3d(0, ${targetY}px, 0)`;
+
+      // Evidenzia cella attiva
+      track.querySelectorAll(".stage-cell.is-active").forEach((c) => c.classList.remove("is-active"));
+      const curCell = track.querySelector(`[data-cell="${activeRowIdx}-${activeColIdx}"]`);
+      if (curCell) curCell.classList.add("is-active");
+
+      // Pallina parabolica centrata dinamicamente sulla colonna reale via getBoundingClientRect
+      const vpRect = viewport.getBoundingClientRect();
+      const nextColIdx = (activeColIdx + 1) % 4;
+      const cA = track.querySelector(`[data-cell="${activeRowIdx}-${activeColIdx}"]`);
+      const cB = track.querySelector(`[data-cell="${activeRowIdx}-${nextColIdx}"]`);
+      if (cA && vpRect.width > 0) {
+        const rA = cA.getBoundingClientRect();
+        const xA = rA.left - vpRect.left + rA.width / 2;
+        const yBase = rA.top - vpRect.top - 8;
+        let xB = xA;
+        if (cB && activeColIdx < 3) {
+          const rB = cB.getBoundingClientRect();
+          xB = rB.left - vpRect.left + rB.width / 2;
+        } else {
+          const cFirst = track.querySelector(`[data-cell="${activeRowIdx}-0"]`);
+          if (cFirst) xB = cFirst.getBoundingClientRect().left - vpRect.left + cFirst.getBoundingClientRect().width / 2;
+        }
+
+        const ballX = xA + (xB - xA) * frac;
+        const arcH = activeColIdx === 3 ? 22 : 34;
+        const ballY = yBase - 4 * arcH * frac * (1 - frac);
+
+        const ball = $("#the-ball");
+        ball.style.transform = `translate(${ballX}px, ${ballY}px) translate(-50%, -50%)`;
+
+        // Scia di 4 sfere
+        for (let t = 1; t <= 4; t++) {
+          const tf = Math.max(0, frac - t * 0.09);
+          const tx = xA + (xB - xA) * tf;
+          const ty = yBase - 4 * arcH * tf * (1 - tf);
+          const el = $(`#trail-${t}`);
+          const size = 20 - t * 3.5;
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.opacity = `${0.52 - t * 0.11}`;
+          el.style.transform = `translate(${tx}px, ${ty}px) translate(-50%, -50%)`;
+        }
+      }
+
+      rafId = requestAnimationFrame(stageLoop);
+    }
+
+    function openPostSession() {
+      state.inStage = false;
+      cancelAnimationFrame(rafId);
+      $("#view-stage").classList.add("hidden-view");
+      $("#view-post").classList.remove("hidden-view");
+      $("#post-stat-bars").textContent = state.sessionBars.length;
+      $("#post-stat-bpm").textContent = Math.round(getEffectiveBpm());
+      $("#post-stat-scheme").textContent = state.scheme === "NONE" ? "Libero" : state.scheme;
+      $("#post-video-preview").classList.toggle("hidden", !state.recEnabled);
+      $("#post-btn-save").classList.toggle("hidden", !state.recEnabled);
+      $("#post-btn-replay").classList.toggle("hidden", state.recEnabled);
+    }
+
+    /* Controlli Stage */
+    $("#nav-play-center").addEventListener("click", () => startStage(false));
+    $("#stage-back").addEventListener("click", () => {
+      state.isPaused = true;
+      updatePlayPauseIcon();
+      $("#stage-pause-overlay").classList.remove("hidden");
+    });
+    $("#stage-play-toggle").addEventListener("click", () => {
+      state.isPaused = !state.isPaused;
+      updatePlayPauseIcon();
+      $("#stage-pause-overlay").classList.toggle("hidden", !state.isPaused);
+    });
+    $("#pause-resume").addEventListener("click", () => {
+      state.isPaused = false;
+      updatePlayPauseIcon();
+      $("#stage-pause-overlay").classList.add("hidden");
+    });
+    $("#pause-restart").addEventListener("click", () => startStage(true));
+    $("#pause-exit").addEventListener("click", () => { cancelAnimationFrame(rafId); switchTab("setup"); });
+    $("#stage-finish-btn").addEventListener("click", openPostSession);
+    $("#stage-prev-bar").addEventListener("click", () => {
+      state.beatFloat = Math.max(-(state.countInBars * 4), state.beatFloat - 4);
+    });
+    $("#stage-next-bar").addEventListener("click", () => {
+      state.beatFloat = Math.min(state.sessionBars.length * 4 - 4, state.beatFloat + 4);
+    });
+    $("#stage-half-btn").addEventListener("click", () => {
+      state.halfTimeManual = !state.halfTimeManual;
+      updateStageBpmBadge();
+      showToast(state.halfTimeManual ? "Half-Time attivo (½x)" : "Velocità normale");
+    });
+    $("#stage-sound-btn").addEventListener("click", () => {
+      state.metronomeOn = !state.metronomeOn;
+      $("#stage-sound-icon").innerHTML = state.metronomeOn
+        ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/>'
+        : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      showToast(state.metronomeOn ? "Metronomo demo ON" : "Metronomo demo OFF");
+    });
+    $("#stage-layout-btn").addEventListener("click", () => {
+      state.recLayout = state.recLayout === "split" ? "full" : "split";
+      applyStageLayout();
+    });
+    $("#btn-enable-webcam").addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        const vid = $("#stage-webcam");
+        vid.srcObject = stream;
+        vid.classList.remove("hidden");
+        $("#stage-cam-sim").classList.add("hidden");
+        showToast("Webcam frontale attiva");
+      } catch {
+        showToast("Anteprima simulata (permesso webcam negato)");
+      }
+    });
+
+    /* Post-Sessione */
+    $("#post-btn-save").addEventListener("click", () => showToast("Share Sheet iOS: Salva video nel Rullino"));
+    $("#post-btn-replay").addEventListener("click", () => startStage(true));
+    $("#post-btn-new").addEventListener("click", () => startStage(false));
+    $("#post-btn-setup").addEventListener("click", () => switchTab("setup"));
+
+    /* Init */
+    renderSetupPack();
+    renderActiveBeatUI();
+    renderLibrary();
+    updateNavDrop(1); // Gioca attivo all'avvio
+  </script>
+</body>
+</html>
