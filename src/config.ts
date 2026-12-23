@@ -4,7 +4,7 @@
  * contenente le basi audio (solo link esterno: nessun fetch diretto o Apps Script).
  */
 export const DRIVE_LIBRARY_URL =
-  'https://drive.google.com/drive/folders/freestyle-beats-it';
+  'https://drive.google.com/drive/folders/11jMWLhxJsEuuuftZv97wdZyE20LQXLjm?usp=sharing';
 
 export const APP_CONFIG = {
   appName: 'The Rhyme Game',
