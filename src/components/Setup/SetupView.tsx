@@ -110,11 +110,11 @@ export const SetupView: React.FC = () => {
       }`}
       style={{
         paddingTop: 'max(14px, calc(env(safe-area-inset-top, 0px) + 12px))',
-        paddingBottom: 'calc(max(14px, calc(env(safe-area-inset-bottom, 0px) + 12px)) + 96px)',
+        paddingBottom: 'calc(max(14px, calc(env(safe-area-inset-bottom, 0px) + 12px)) + 112px)',
       }}
     >
       {/* Header compatto */}
-      <header className="flex items-center justify-between pt-1 pb-3 shrink-0">
+      <header className="flex items-center justify-between pt-0.5 pb-2 shrink-0">
         <div className="flex items-center gap-2.5">
           <div className="flex flex-col items-start leading-none select-none">
             <span className="logo-pill bg-[#FFF8E6] text-[#1C1245] text-[9px] -rotate-2 z-10">
@@ -135,14 +135,14 @@ export const SetupView: React.FC = () => {
       </header>
 
       {/* Card 1: Scegli le parole */}
-      <article className="glass-card p-4 mb-3.5 shrink-0">
+      <article className="glass-card p-3.5 mb-2.5 shrink-0">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-[13px] font-bold text-white/95 tracking-tight">1 · Scegli le parole</h2>
           <span className="text-[11px] font-semibold text-[#FACC15]">{pack.name}</span>
         </div>
 
         {/* Carosello mini-griglia 4x4 */}
-        <div className="flex items-center gap-2 mb-3.5">
+        <div className="flex items-center gap-2 mb-2.5">
           <button
             type="button"
             onClick={() => cyclePack(-1)}
@@ -163,15 +163,15 @@ export const SetupView: React.FC = () => {
               const c = RHYME_COLORS[pack.colors[r]];
               return (
                 <React.Fragment key={`${pack.name}-${r}`}>
-                  <div className="h-7 rounded-lg bg-[#150b42]/60 border border-white/10" />
+                  <div className="h-[26px] rounded-lg bg-[#150b42]/60 border border-white/10" />
                   <div
-                    className={`h-7 rounded-lg border border-white/10 ${
+                    className={`h-[26px] rounded-lg border border-white/10 ${
                       r === 0 ? 'bg-[#ded6ff]/85' : 'bg-[#150b42]/60'
                     }`}
                   />
-                  <div className="h-7 rounded-lg bg-[#150b42]/60 border border-white/10" />
+                  <div className="h-[26px] rounded-lg bg-[#150b42]/60 border border-white/10" />
                   <div
-                    className="h-7 rounded-lg rhyme-chip text-[9px] flex items-center justify-center px-0.5 truncate"
+                    className="h-[26px] rounded-lg rhyme-chip text-[9px] flex items-center justify-center px-0.5 truncate"
                     style={{ background: c.bg, borderBottomColor: c.border }}
                   >
                     {word}
@@ -192,7 +192,7 @@ export const SetupView: React.FC = () => {
         </div>
 
         {/* Selettori Schema, Modalità, Durata */}
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-white/55 mb-1.5">
               Schema rime
@@ -275,8 +275,8 @@ export const SetupView: React.FC = () => {
       </article>
 
       {/* Card 2: Scegli il beat */}
-      <article className="glass-card p-4 mb-3 shrink-0">
-        <div className="flex items-center justify-between mb-3">
+      <article className="glass-card p-3.5 mb-2.5 shrink-0">
+        <div className="flex items-center justify-between mb-2">
           <h2 className="text-[13px] font-bold text-white/95 tracking-tight">2 · Scegli il beat</h2>
           <button
             type="button"
@@ -287,9 +287,9 @@ export const SetupView: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-3 mb-2">
           <div
-            className="w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center shadow-lg border border-white/15"
+            className="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center shadow-lg border border-white/15"
             style={{ background: beat.grad }}
           />
           <div className="min-w-0 flex-1">
@@ -305,7 +305,7 @@ export const SetupView: React.FC = () => {
         </div>
 
         {/* Progress bar interattiva */}
-        <div className="mb-2.5">
+        <div className="mb-1.5">
           <input
             type="range"
             min={0}
@@ -344,7 +344,7 @@ export const SetupView: React.FC = () => {
           <button
             type="button"
             onClick={() => setPreviewPlaying(!previewPlaying)}
-            className="pressable w-11 h-11 rounded-full bg-white text-[#1A103D] flex items-center justify-center shadow-lg"
+            className="pressable w-10 h-10 rounded-full bg-white text-[#1A103D] flex items-center justify-center shadow-lg"
             aria-label={previewPlaying ? 'Pausa anteprima' : 'Ascolta anteprima'}
           >
             {previewPlaying ? (
