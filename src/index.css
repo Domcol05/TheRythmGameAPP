@@ -46,7 +46,9 @@ html, body, #root {
   margin: 0;
   padding: 0;
   height: 100%;
+  height: 100lvh;
   overflow: hidden;
+  background-color: #2E1690;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", system-ui, sans-serif;
   background: radial-gradient(circle at 50% 0%, #1c1049 0%, #090517 70%);
   color: #FFFFFF;
@@ -58,8 +60,11 @@ html, body, #root {
 
 /* Cornice Desktop iPhone vs Espanso */
 .outer-stage {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100dvh;
+  height: 100lvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,6 +75,7 @@ html, body, #root {
   position: relative;
   width: 100%;
   height: 100dvh;
+  height: 100lvh;
   overflow: hidden;
   background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
   transition: transform 0.45s var(--ease-ios), width 0.45s var(--ease-ios), height 0.45s var(--ease-ios), border-radius 0.45s var(--ease-ios);
