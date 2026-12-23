@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "b1",
+      "title": "Florentine",
+      "artist": "Bizzle Beats",
+      "bpm": 89,
+      "offset": 16,
+      "duration": 156,
+      "genre": "Chill Boom Bap",
+      "filterTag": "Boom Bap",
+      "source": "default",
+      "fav": true,
+      "grad": "linear-gradient(135deg,#FF9F24,#6A42F4)",
+      "audioUrl": "/beats/florentine.mp3"
+    },
+    {
+      "id": "b2",
+      "title": "Roses",
+      "artist": "Bizzle Beats",
+      "bpm": 88,
+      "offset": 8,
+      "duration": 142,
+      "genre": "Boom Bap",
+      "filterTag": "Boom Bap",
+      "source": "default",
+      "fav": false,
+      "grad": "linear-gradient(135deg,#FF6B93,#3D1FA8)",
+      "audioUrl": "/beats/roses.mp3"
+    },
+    {
+      "id": "b3",
+      "title": "Midnight Napoli",
+      "artist": "Studio Sud",
+      "bpm": 94,
+      "offset": 12,
+      "duration": 168,
+      "genre": "Boom Bap",
+      "filterTag": "Boom Bap",
+      "source": "default",
+      "fav": true,
+      "grad": "linear-gradient(135deg,#53C4FF,#251278)",
+      "audioUrl": "/beats/midnight-napoli.mp3"
+    },
+    {
+      "id": "b4",
+      "title": "Trap Vicoli",
+      "artist": "Killa Beats",
+      "bpm": 138,
+      "offset": 10,
+      "duration": 150,
+      "genre": "Trap",
+      "filterTag": "Trap",
+      "source": "default",
+      "fav": false,
+      "grad": "linear-gradient(135deg,#4ADE80,#1D1247)",
+      "audioUrl": "/beats/trap-vicoli.mp3"
+    },
+    {
+      "id": "b5",
+      "title": "Breeze 84",
+      "artist": "LoFi Wave",
+      "bpm": 84,
+      "offset": 4,
+      "duration": 134,
+      "genre": "Chill",
+      "filterTag": "Chill",
+      "source": "default",
+      "fav": false,
+      "grad": "linear-gradient(135deg,#FACC15,#5A30E2)",
+      "audioUrl": "/beats/breeze-84.mp3"
+    }
+  ]
+}
